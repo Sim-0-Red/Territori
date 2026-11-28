@@ -3,7 +3,7 @@
 <head>
 <!-- Tag Open Graph per anteprima link -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Territorio 66 - Torino Baldissera" />
+  <meta property="og:title" content="Territorio 66 - Baldissera A" />
   <meta property="og:description" content="Mappa interattiva con confini e navigatore Course-Up" />
   <meta property="og:image" content="https://sim-0-red.github.io/Territori/anteprima.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
@@ -11,7 +11,7 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territorio 25 - Torino Palermo</title>
+  <title>Territorio 66 - Baldissera A</title>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
@@ -152,26 +152,26 @@
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 66 - Torino Baldissera)
+    // Dati GeoJSON del confine Territorio 66 - Baldissera A
     const confineGeoJSON = {
       "type": "FeatureCollection",
       "features": [
         {
           "type": "Feature",
           "geometry": {
+            "type": "LineString",
             "coordinates": [
-              [7.679315, 45.089944],
+              [7.679132, 45.090028],
               [7.68246, 45.089565],
               [7.683533, 45.089422],
               [7.683157, 45.088869],
               [7.682631, 45.088128],
               [7.682202, 45.087477],
-              [7.682073, 45.087492],
-              [7.681945, 45.087477],
-              [7.680775, 45.088536],
-              [7.679314, 45.089921]
-            ],
-            "type": "LineString"
+              [7.68205, 45.087255],
+              [7.681149, 45.087066],
+              [7.679787, 45.088505],
+              [7.678424, 45.089982]
+            ]
           },
           "properties": {
             "_umap_options": {
@@ -180,6 +180,24 @@
             }
           },
           "id": "Y2NTY"
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [7.679095, 45.090035],
+              [7.678451, 45.089982]
+            ]
+          },
+          "properties": {
+            "_umap_options": {
+              "color": "Navy",
+              "opacity": 1,
+              "weight": 5
+            }
+          },
+          "id": "8I4oX"
         }
       ]
     };
