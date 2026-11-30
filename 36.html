@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,107 +146,52 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 36 - Torino Monte Rosa)
+    // GeoJSON del confine Territorio 36 - Torino Monte Rosa
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "id": "AwNTA",
-      "properties": {
-        "name": "Territorio 36",
-        "_umap_options": {
-          "opacity": 1,
-          "weight": 5
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          id: "AwNTA",
+          properties: {
+            name: "Territorio 36",
+            _umap_options: {
+              opacity: 1,
+              weight: 5
+            }
+          },
+          geometry: {
+            type: "LineString",
+            coordinates: [
+              [7.699165, 45.096444],
+              [7.701881, 45.095339],
+              [7.704295, 45.09437],
+              [7.704036, 45.093866],
+              [7.703596, 45.093203],
+              [7.703446, 45.093241],
+              [7.703268, 45.093226],
+              [7.703166, 45.093181],
+              [7.703027, 45.09312],
+              [7.702893, 45.092942],
+              [7.702866, 45.092893],
+              [7.700927, 45.092847],
+              [7.699315, 45.092805],
+              [7.697523, 45.092752],
+              [7.696685, 45.092723],
+              [7.697705, 45.094189],
+              [7.698311, 45.095157],
+              [7.699168, 45.096435]
+            ]
+          }
         }
-      },
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            7.699165,
-            45.096444
-          ],
-          [
-            7.701881,
-            45.095339
-          ],
-          [
-            7.704295,
-            45.09437
-          ],
-          [
-            7.704036,
-            45.093866
-          ],
-          [
-            7.703596,
-            45.093203
-          ],
-          [
-            7.703446,
-            45.093241
-          ],
-          [
-            7.703268,
-            45.093226
-          ],
-          [
-            7.703166,
-            45.093181
-          ],
-          [
-            7.703027,
-            45.09312
-          ],
-          [
-            7.702893,
-            45.092942
-          ],
-          [
-            7.702866,
-            45.092893
-          ],
-          [
-            7.700927,
-            45.092847
-          ],
-          [
-            7.699315,
-            45.092805
-          ],
-          [
-            7.697523,
-            45.092752
-          ],
-          [
-            7.696685,
-            45.092723
-          ],
-          [
-            7.697705,
-            45.094189
-          ],
-          [
-            7.698311,
-            45.095157
-          ],
-          [
-            7.699168,
-            45.096435
-          ]
-        ]
-      }
-    }
-  ]
-};
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -289,7 +233,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -316,11 +260,12 @@
           }
         ]
       },
-      center: [7.6869, 45.0703],
-      zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
+      center: [7.701226585574355, 45.09453249103701],
+      zoom: 16,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

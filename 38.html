@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,119 +146,55 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 38 - Torino Bologna)
+    // GeoJSON del confine Territorio 38 - Torino Bologna
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "id": "AyNjk",
-      "properties": {
-        "name": "Territorio 38",
-        "_umap_options": {
-          "opacity": 1,
-          "weight": 5
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          id: "AyNjk",
+          properties: {
+            name: "Territorio 38",
+            _umap_options: {
+              opacity: 1,
+              weight: 5
+            }
+          },
+          geometry: {
+            type: "LineString",
+            coordinates: [
+              [7.703971, 45.0929],
+              [7.706578, 45.093111],
+              [7.70741, 45.093092],
+              [7.70932, 45.092332],
+              [7.710002, 45.092029],
+              [7.710731, 45.091575],
+              [7.711676, 45.090651],
+              [7.711858, 45.090421],
+              [7.710875, 45.08951],
+              [7.710473, 45.089226],
+              [7.709485, 45.088795],
+              [7.708932, 45.088541],
+              [7.708009, 45.088132],
+              [7.707784, 45.088045],
+              [7.706571, 45.089411],
+              [7.705761, 45.090338],
+              [7.705084, 45.09108],
+              [7.7045, 45.091701],
+              [7.703749, 45.092567],
+              [7.703899, 45.092673],
+              [7.703969, 45.092895]
+            ]
+          }
         }
-      },
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            7.703971,
-            45.0929
-          ],
-          [
-            7.706578,
-            45.093111
-          ],
-          [
-            7.70741,
-            45.093092
-          ],
-          [
-            7.70932,
-            45.092332
-          ],
-          [
-            7.710002,
-            45.092029
-          ],
-          [
-            7.710731,
-            45.091575
-          ],
-          [
-            7.711676,
-            45.090651
-          ],
-          [
-            7.711858,
-            45.090421
-          ],
-          [
-            7.710875,
-            45.08951
-          ],
-          [
-            7.710473,
-            45.089226
-          ],
-          [
-            7.709485,
-            45.088795
-          ],
-          [
-            7.708932,
-            45.088541
-          ],
-          [
-            7.708009,
-            45.088132
-          ],
-          [
-            7.707784,
-            45.088045
-          ],
-          [
-            7.706571,
-            45.089411
-          ],
-          [
-            7.705761,
-            45.090338
-          ],
-          [
-            7.705084,
-            45.09108
-          ],
-          [
-            7.7045,
-            45.091701
-          ],
-          [
-            7.703749,
-            45.092567
-          ],
-          [
-            7.703899,
-            45.092673
-          ],
-          [
-            7.703969,
-            45.092895
-          ]
-        ]
-      }
-    }
-  ]
-};
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -301,7 +236,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -330,9 +265,10 @@
       },
       center: [7.6869, 45.0703],
       zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

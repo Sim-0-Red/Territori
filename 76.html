@@ -11,7 +11,7 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territorio 76 - Torino Umbria</title>
+  <title>Territorio 76 - Torino Livorno</title>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,70 +146,42 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 76 - Torino Umbria)
+    // Dati GeoJSON del confine (Territorio 76 - Torino Livorno)
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "id": "czODA",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            7.668137,
-            45.084453
-          ],
-          [
-            7.668941,
-            45.083513
-          ],
-          [
-            7.670551,
-            45.081748
-          ],
-          [
-            7.670958,
-            45.081241
-          ],
-          [
-            7.671012,
-            45.081074
-          ],
-          [
-            7.669424,
-            45.081597
-          ],
-          [
-            7.666741,
-            45.082536
-          ],
-          [
-            7.667299,
-            45.083324
-          ],
-          [
-            7.668124,
-            45.084438
-          ]
-        ]
-      },
-      "properties": {
-        "_umap_options": {
-          "opacity": 1,
-          "weight": 5
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "id": "czODA",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [7.668137, 45.084453],
+              [7.668941, 45.083513],
+              [7.670551, 45.081748],
+              [7.670958, 45.081241],
+              [7.671012, 45.081074],
+              [7.669424, 45.081597],
+              [7.666741, 45.082536],
+              [7.667299, 45.083324],
+              [7.668124, 45.084438]
+            ]
+          },
+          "properties": {
+            "_umap_options": {
+              "opacity": 1,
+              "weight": 5
+            }
+          }
         }
-      }
-    }
-  ]
-};
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -252,7 +223,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -279,11 +250,12 @@
           }
         ]
       },
-      center: [7.6869, 45.0703],
-      zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
+      center: [7.667995911163327, 45.08289978133072],
+      zoom: 16,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,7 +146,6 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
@@ -156,61 +154,34 @@
 
     // Dati GeoJSON del confine (Territorio 77 - Torino Livorno)
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "id": "c5ODA",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            7.667642,
-            45.084127
-          ],
-          [
-            7.665743,
-            45.08471
-          ],
-          [
-            7.66423,
-            45.08515
-          ],
-          [
-            7.663146,
-            45.085491
-          ],
-          [
-            7.662577,
-            45.084657
-          ],
-          [
-            7.662116,
-            45.084006
-          ],
-          [
-            7.664605,
-            45.08321
-          ],
-          [
-            7.666623,
-            45.082574
-          ],
-          [
-            7.667663,
-            45.084119
-          ]
-        ]
-      },
-      "properties": {
-        "_umap_options": {
-          "opacity": 1,
-          "weight": 5
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "id": "c5ODA",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [7.667642, 45.084127],
+              [7.665743, 45.08471],
+              [7.66423, 45.08515],
+              [7.663146, 45.085491],
+              [7.662577, 45.084657],
+              [7.662116, 45.084006],
+              [7.664605, 45.08321],
+              [7.666623, 45.082574],
+              [7.667663, 45.084119]
+            ]
+          },
+          "properties": {
+            "_umap_options": {
+              "opacity": 1,
+              "weight": 5
+            }
+          }
         }
-      }
-    }
-  ]
-};
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -252,7 +223,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -279,11 +250,12 @@
           }
         ]
       },
-      center: [7.6869, 45.0703],
-      zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
+      center: [7.665038964506637, 45.084172442449685],
+      zoom: 17,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

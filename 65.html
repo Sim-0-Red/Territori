@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,110 +146,52 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 65 - Torino Venezia)
+    // Dati GeoJSON del confine estratti da Territorio 65
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "geometry": {
-        "coordinates": [
-          [
-            7.678932,
-            45.090256
-          ],
-          [
-            7.683697,
-            45.089711
-          ],
-          [
-            7.684706,
-            45.091164
-          ],
-          [
-            7.685286,
-            45.092012
-          ],
-          [
-            7.68577,
-            45.092805
-          ],
-          [
-            7.686612,
-            45.093975
-          ],
-          [
-            7.687193,
-            45.094762
-          ],
-          [
-            7.687344,
-            45.095072
-          ],
-          [
-            7.686088,
-            45.097569
-          ],
-          [
-            7.685852,
-            45.098046
-          ],
-          [
-            7.68363,
-            45.095935
-          ],
-          [
-            7.681977,
-            45.094558
-          ],
-          [
-            7.680968,
-            45.093612
-          ],
-          [
-            7.679766,
-            45.092318
-          ],
-          [
-            7.679122,
-            45.091682
-          ],
-          [
-            7.678693,
-            45.091145
-          ],
-          [
-            7.678414,
-            45.090623
-          ],
-          [
-            7.67865,
-            45.090343
-          ],
-          [
-            7.678918,
-            45.090232
-          ]
-        ],
-        "type": "LineString"
-      },
-      "properties": {
-        "_umap_options": {
-          "opacity": 1,
-          "weight": 5
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "coordinates": [
+              [7.678932, 45.090256],
+              [7.683697, 45.089711],
+              [7.684706, 45.091164],
+              [7.685286, 45.092012],
+              [7.68577, 45.092805],
+              [7.686612, 45.093975],
+              [7.687193, 45.094762],
+              [7.687344, 45.095072],
+              [7.686088, 45.097569],
+              [7.685852, 45.098046],
+              [7.68363, 45.095935],
+              [7.681977, 45.094558],
+              [7.680968, 45.093612],
+              [7.679766, 45.092318],
+              [7.679122, 45.091682],
+              [7.678693, 45.091145],
+              [7.678414, 45.090623],
+              [7.67865, 45.090343],
+              [7.678918, 45.090232]
+            ],
+            "type": "LineString"
+          },
+          "properties": {
+            "_umap_options": {
+              "opacity": 1,
+              "weight": 5
+            }
+          },
+          "id": "I1MDU"
         }
-      },
-      "id": "I1MDU"
-    }
-  ]
-};
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -292,7 +233,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -319,11 +260,12 @@
           }
         ]
       },
-      center: [7.6869, 45.0703],
-      zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
+      center: [7.683007357971447, 45.09430593375039],
+      zoom: 15,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

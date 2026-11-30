@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,131 +146,58 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 48 - Torino Repubblica)
+    // GeoJSON del confine Territorio 48 - Torino Repubblica
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "id": "hbF5z",
-      "properties": {
-        "name": "Territorio 48",
-        "_umap_options": {
-          "opacity": 1,
-          "weight": 6
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          id: "hbF5z",
+          properties: {
+            name: "Territorio 48",
+            _umap_options: {
+              opacity: 1,
+              weight: 6
+            }
+          },
+          geometry: {
+            type: "LineString",
+            coordinates: [
+              [7.682732, 45.083377],
+              [7.681128, 45.082063],
+              [7.681037, 45.081926],
+              [7.681128, 45.081779],
+              [7.680876, 45.081245],
+              [7.680575, 45.080752],
+              [7.680409, 45.080366],
+              [7.680248, 45.080048],
+              [7.68027, 45.079779],
+              [7.680361, 45.079582],
+              [7.68042, 45.079385],
+              [7.680141, 45.078941],
+              [7.679744, 45.078377],
+              [7.679669, 45.078244],
+              [7.681348, 45.077684],
+              [7.682432, 45.077324],
+              [7.683596, 45.076938],
+              [7.684116, 45.077631],
+              [7.68469, 45.078487],
+              [7.684567, 45.078529],
+              [7.685146, 45.079377],
+              [7.685715, 45.080256],
+              [7.686246, 45.081104],
+              [7.682742, 45.083377]
+            ]
+          }
         }
-      },
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            7.682732,
-            45.083377
-          ],
-          [
-            7.681128,
-            45.082063
-          ],
-          [
-            7.681037,
-            45.081926
-          ],
-          [
-            7.681128,
-            45.081779
-          ],
-          [
-            7.680876,
-            45.081245
-          ],
-          [
-            7.680575,
-            45.080752
-          ],
-          [
-            7.680409,
-            45.080366
-          ],
-          [
-            7.680248,
-            45.080048
-          ],
-          [
-            7.68027,
-            45.079779
-          ],
-          [
-            7.680361,
-            45.079582
-          ],
-          [
-            7.68042,
-            45.079385
-          ],
-          [
-            7.680141,
-            45.078941
-          ],
-          [
-            7.679744,
-            45.078377
-          ],
-          [
-            7.679669,
-            45.078244
-          ],
-          [
-            7.681348,
-            45.077684
-          ],
-          [
-            7.682432,
-            45.077324
-          ],
-          [
-            7.683596,
-            45.076938
-          ],
-          [
-            7.684116,
-            45.077631
-          ],
-          [
-            7.68469,
-            45.078487
-          ],
-          [
-            7.684567,
-            45.078529
-          ],
-          [
-            7.685146,
-            45.079377
-          ],
-          [
-            7.685715,
-            45.080256
-          ],
-          [
-            7.686246,
-            45.081104
-          ],
-          [
-            7.682742,
-            45.083377
-          ]
-        ]
-      }
-    }
-  ]
-};
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -313,7 +239,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -342,9 +268,10 @@
       },
       center: [7.6869, 45.0703],
       zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

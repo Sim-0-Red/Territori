@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,7 +146,6 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
@@ -156,110 +154,53 @@
 
     // Dati GeoJSON del confine (Territorio 58 - Torino Lauro Rossi)
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "id": "E0MDg",
-      "properties": {
-        "name": "Territorio 58"
-      },
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            7.691342,
-            45.103666
-          ],
-          [
-            7.695077,
-            45.103333
-          ],
-          [
-            7.694327,
-            45.10167
-          ],
-          [
-            7.693737,
-            45.100452
-          ],
-          [
-            7.693372,
-            45.099612
-          ],
-          [
-            7.693179,
-            45.099196
-          ],
-          [
-            7.692878,
-            45.098499
-          ],
-          [
-            7.692213,
-            45.097221
-          ],
-          [
-            7.691816,
-            45.096313
-          ],
-          [
-            7.69144,
-            45.095571
-          ],
-          [
-            7.688832,
-            45.096305
-          ],
-          [
-            7.687106,
-            45.097489
-          ],
-          [
-            7.686012,
-            45.09824
-          ],
-          [
-            7.686795,
-            45.098951
-          ],
-          [
-            7.68818,
-            45.10032
-          ],
-          [
-            7.689993,
-            45.102654
-          ],
-          [
-            7.69084,
-            45.103677
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "M0NDM",
-      "properties": {
-        "name": "Territorio 58"
-      },
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            7.691377,
-            45.10367
-          ],
-          [
-            7.69083,
-            45.10367
-          ]
-        ]
-      }
-    }
-  ]
-};
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "id": "E0MDg",
+          "properties": {
+            "name": "Territorio 58"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [7.691342, 45.103666],
+              [7.695077, 45.103333],
+              [7.694327, 45.10167],
+              [7.693737, 45.100452],
+              [7.693372, 45.099612],
+              [7.693179, 45.099196],
+              [7.692878, 45.098499],
+              [7.692213, 45.097221],
+              [7.691816, 45.096313],
+              [7.69144, 45.095571],
+              [7.688832, 45.096305],
+              [7.687106, 45.097489],
+              [7.686012, 45.09824],
+              [7.686795, 45.098951],
+              [7.68818, 45.10032],
+              [7.689993, 45.102654],
+              [7.69084, 45.103677]
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "id": "M0NDM",
+          "properties": {
+            "name": "Territorio 58"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [7.691377, 45.10367],
+              [7.69083, 45.10367]
+            ]
+          }
+        }
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -301,7 +242,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -328,11 +269,12 @@
           }
         ]
       },
-      center: [7.6869, 45.0703],
-      zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
+      center: [7.6889918075945, 45.099775386715116],
+      zoom: 15,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;
@@ -717,3 +659,4 @@
   </script>
 </body>
 </html>
+```[cite: 3]

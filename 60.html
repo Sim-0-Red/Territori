@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,7 +146,6 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
@@ -156,62 +154,32 @@
 
     // Dati GeoJSON del confine (Territorio 60 - Torino Palestrina)
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "id": "M3NzM",
-      "properties": {
-        "name": "Territorio 60"
-      },
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            7.691526,
-            45.095482
-          ],
-          [
-            7.693688,
-            45.094827
-          ],
-          [
-            7.693612,
-            45.093592
-          ],
-          [
-            7.693548,
-            45.092798
-          ],
-          [
-            7.69278,
-            45.093063
-          ],
-          [
-            7.691906,
-            45.093327
-          ],
-          [
-            7.690693,
-            45.093759
-          ],
-          [
-            7.690848,
-            45.09413
-          ],
-          [
-            7.691187,
-            45.09483
-          ],
-          [
-            7.691508,
-            45.095485
-          ]
-        ]
-      }
-    }
-  ]
-};
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "id": "M3NzM",
+          "properties": {
+            "name": "Territorio 60"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [7.691526, 45.095482],
+              [7.693688, 45.094827],
+              [7.693612, 45.093592],
+              [7.693548, 45.092798],
+              [7.69278, 45.093063],
+              [7.691906, 45.093327],
+              [7.690693, 45.093759],
+              [7.690848, 45.09413],
+              [7.691187, 45.09483],
+              [7.691508, 45.095485]
+            ]
+          }
+        }
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -253,7 +221,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -280,11 +248,12 @@
           }
         ]
       },
-      center: [7.6869, 45.0703],
-      zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
+      center: [7.692500160560641, 45.094327855501504],
+      zoom: 17,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;
@@ -669,3 +638,4 @@
   </script>
 </body>
 </html>
+```[cite: 6]

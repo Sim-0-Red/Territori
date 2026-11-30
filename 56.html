@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,7 +146,6 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
@@ -156,70 +154,34 @@
 
     // Dati GeoJSON del confine (Territorio 56 - Torino Lauro Rossi)
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "id": "g4MjI",
-      "properties": {
-        "name": "Territorio 56"
-      },
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            7.693972,
-            45.096694
-          ],
-          [
-            7.695271,
-            45.096663
-          ],
-          [
-            7.696247,
-            45.096346
-          ],
-          [
-            7.695711,
-            45.095415
-          ],
-          [
-            7.695024,
-            45.094461
-          ],
-          [
-            7.694519,
-            45.09369
-          ],
-          [
-            7.693607,
-            45.092343
-          ],
-          [
-            7.693682,
-            45.093273
-          ],
-          [
-            7.693682,
-            45.093803
-          ],
-          [
-            7.693811,
-            45.094794
-          ],
-          [
-            7.693865,
-            45.095665
-          ],
-          [
-            7.693927,
-            45.096678
-          ]
-        ]
-      }
-    }
-  ]
-};
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "id": "g4MjI",
+          "properties": {
+            "name": "Territorio 56"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [7.693972, 45.096694],
+              [7.695271, 45.096663],
+              [7.696247, 45.096346],
+              [7.695711, 45.095415],
+              [7.695024, 45.094461],
+              [7.694519, 45.09369],
+              [7.693607, 45.092343],
+              [7.693682, 45.093273],
+              [7.693682, 45.093803],
+              [7.693811, 45.094794],
+              [7.693865, 45.095665],
+              [7.693927, 45.096678]
+            ]
+          }
+        }
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -261,7 +223,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -288,11 +250,12 @@
           }
         ]
       },
-      center: [7.6869, 45.0703],
-      zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
+      center: [7.694936191091656, 45.094685842676995],
+      zoom: 16,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

@@ -11,7 +11,7 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territorio 87 - Torino Largo Giacchino</title>
+  <title>Territorio 87 - Torino Breglio B</title>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,126 +146,56 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 87 - Torino Largo Giacchino)
+    // Dati GeoJSON del confine (Territorio 87 - Torino Breglio B)
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "geometry": {
-        "coordinates": [
-          [
-            7.672343,
-            45.09948
-          ],
-          [
-            7.672868,
-            45.099472
-          ],
-          [
-            7.675766,
-            45.099238
-          ],
-          [
-            7.677579,
-            45.099056
-          ],
-          [
-            7.678159,
-            45.099033
-          ],
-          [
-            7.677171,
-            45.097905
-          ],
-          [
-            7.676377,
-            45.096973
-          ],
-          [
-            7.675734,
-            45.096239
-          ],
-          [
-            7.675122,
-            45.095565
-          ],
-          [
-            7.674628,
-            45.094913
-          ],
-          [
-            7.674349,
-            45.09458
-          ],
-          [
-            7.67319,
-            45.095625
-          ],
-          [
-            7.671978,
-            45.096625
-          ],
-          [
-            7.671811,
-            45.096769
-          ],
-          [
-            7.671859,
-            45.097235
-          ],
-          [
-            7.671934,
-            45.097674
-          ],
-          [
-            7.672138,
-            45.097882
-          ],
-          [
-            7.672084,
-            45.098257
-          ],
-          [
-            7.672063,
-            45.098556
-          ],
-          [
-            7.672165,
-            45.099207
-          ],
-          [
-            7.672218,
-            45.099291
-          ],
-          [
-            7.672229,
-            45.099442
-          ],
-          [
-            7.672315,
-            45.099484
-          ]
-        ],
-        "type": "LineString"
-      },
-      "properties": {
-        "_umap_options": {
-          "opacity": 1,
-          "weight": 5
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "coordinates": [
+              [7.672343, 45.09948],
+              [7.672868, 45.099472],
+              [7.675766, 45.099238],
+              [7.677579, 45.099056],
+              [7.678159, 45.099033],
+              [7.677171, 45.097905],
+              [7.676377, 45.096973],
+              [7.675734, 45.096239],
+              [7.675122, 45.095565],
+              [7.674628, 45.094913],
+              [7.674349, 45.09458],
+              [7.67319, 45.095625],
+              [7.671978, 45.096625],
+              [7.671811, 45.096769],
+              [7.671859, 45.097235],
+              [7.671934, 45.097674],
+              [7.672138, 45.097882],
+              [7.672084, 45.098257],
+              [7.672063, 45.098556],
+              [7.672165, 45.099207],
+              [7.672218, 45.099291],
+              [7.672229, 45.099442],
+              [7.672315, 45.099484]
+            ],
+            "type": "LineString"
+          },
+          "properties": {
+            "_umap_options": {
+              "opacity": 1,
+              "weight": 5
+            }
+          },
+          "id": "I1ODQ"
         }
-      },
-      "id": "I1ODQ"
-    }
-  ]
-};
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -308,7 +237,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -335,11 +264,12 @@
           }
         ]
       },
-      center: [7.6869, 45.0703],
-      zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
+      center: [7.674239862642703, 45.096783890340966],
+      zoom: 16,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;
@@ -724,3 +654,4 @@
   </script>
 </body>
 </html>
+```[cite: 2]

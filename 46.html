@@ -11,7 +11,7 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territorio 46 - Torino Belgio</title>
+  <title>Territorio 45 - Torino Belgio</title>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,141 +146,71 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 46 - Torino Belgio)
+    // GeoJSON del confine (Territorio 45 - Torino Belgio)
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "id": "lV9XY",
-      "properties": {
-        "_umap_options": {
-          "opacity": 1,
-          "weight": 4
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          id: "lV9XY",
+          properties: {
+            _umap_options: {
+              opacity: 1,
+              weight: 4
+            }
+          },
+          geometry: {
+            type: "LineString",
+            coordinates: [
+              [7.7211, 45.074248],
+              [7.721722, 45.074369],
+              [7.722216, 45.073203],
+              [7.722566, 45.072718],
+              [7.722893, 45.072294],
+              [7.72336, 45.071673],
+              [7.722496, 45.071457],
+              [7.720324, 45.071037],
+              [7.718126, 45.070666],
+              [7.716892, 45.070446],
+              [7.716426, 45.071774]
+            ]
+          }
+        },
+        {
+          type: "Feature",
+          id: "vQghc",
+          properties: {
+            _umap_options: {
+              opacity: 1,
+              weight: 4
+            }
+          },
+          geometry: {
+            type: "LineString",
+            coordinates: [
+              [7.716436, 45.071786],
+              [7.716619, 45.0719],
+              [7.716844, 45.072218],
+              [7.716822, 45.07232],
+              [7.716087, 45.072619],
+              [7.715894, 45.072627],
+              [7.715765, 45.072536],
+              [7.714623, 45.072998],
+              [7.714559, 45.073134],
+              [7.717728, 45.073691],
+              [7.720034, 45.074066],
+              [7.721055, 45.074244]
+            ]
+          }
         }
-      },
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            7.7211,
-            45.074248
-          ],
-          [
-            7.721722,
-            45.074369
-          ],
-          [
-            7.722216,
-            45.073203
-          ],
-          [
-            7.722566,
-            45.072718
-          ],
-          [
-            7.722893,
-            45.072294
-          ],
-          [
-            7.72336,
-            45.071673
-          ],
-          [
-            7.722496,
-            45.071457
-          ],
-          [
-            7.720324,
-            45.071037
-          ],
-          [
-            7.718126,
-            45.070666
-          ],
-          [
-            7.716892,
-            45.070446
-          ],
-          [
-            7.716426,
-            45.071774
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "vQghc",
-      "properties": {
-        "_umap_options": {
-          "opacity": 1,
-          "weight": 4
-        }
-      },
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            7.716436,
-            45.071786
-          ],
-          [
-            7.716619,
-            45.0719
-          ],
-          [
-            7.716844,
-            45.072218
-          ],
-          [
-            7.716822,
-            45.07232
-          ],
-          [
-            7.716087,
-            45.072619
-          ],
-          [
-            7.715894,
-            45.072627
-          ],
-          [
-            7.715765,
-            45.072536
-          ],
-          [
-            7.714623,
-            45.072998
-          ],
-          [
-            7.714559,
-            45.073134
-          ],
-          [
-            7.717728,
-            45.073691
-          ],
-          [
-            7.720034,
-            45.074066
-          ],
-          [
-            7.721055,
-            45.074244
-          ]
-        ]
-      }
-    }
-  ]
-};
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -323,7 +252,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -352,9 +281,10 @@
       },
       center: [7.6869, 45.0703],
       zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

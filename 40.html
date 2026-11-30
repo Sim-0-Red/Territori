@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,163 +146,66 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 40 - Torino Sofia)
+    // GeoJSON del confine Territorio 40 - Torino Sofia
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "id": "Q2OTA",
-      "properties": {
-        "name": "Territorio 40",
-        "_umap_options": {
-          "opacity": 1,
-          "weight": 5
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          id: "Q2OTA",
+          properties: {
+            name: "Territorio 40",
+            _umap_options: {
+              opacity: 1,
+              weight: 5
+            }
+          },
+          geometry: {
+            type: "LineString",
+            coordinates: [
+              [7.71219, 45.090835],
+              [7.711492, 45.091523],
+              [7.710515, 45.092197],
+              [7.707896, 45.09334],
+              [7.707435, 45.093635],
+              [7.708369, 45.094702],
+              [7.708798, 45.095201],
+              [7.709871, 45.096352],
+              [7.710537, 45.097252],
+              [7.711352, 45.09816],
+              [7.712136, 45.098841],
+              [7.712887, 45.099356],
+              [7.714282, 45.100203],
+              [7.717309, 45.101573],
+              [7.71907, 45.09914],
+              [7.720573, 45.098051],
+              [7.721775, 45.096961],
+              [7.722762, 45.095871],
+              [7.723836, 45.095266],
+              [7.722578, 45.094578],
+              [7.721676, 45.093972],
+              [7.720775, 45.092943],
+              [7.720303, 45.092375],
+              [7.720217, 45.092201],
+              [7.71836, 45.092814],
+              [7.716654, 45.093647],
+              [7.716235, 45.093844],
+              [7.715516, 45.093995],
+              [7.71408, 45.092684],
+              [7.712919, 45.091542],
+              [7.712188, 45.090838],
+              [7.712586, 45.091255]
+            ]
+          }
         }
-      },
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            7.71219,
-            45.090835
-          ],
-          [
-            7.711492,
-            45.091523
-          ],
-          [
-            7.710515,
-            45.092197
-          ],
-          [
-            7.707896,
-            45.09334
-          ],
-          [
-            7.707435,
-            45.093635
-          ],
-          [
-            7.708369,
-            45.094702
-          ],
-          [
-            7.708798,
-            45.095201
-          ],
-          [
-            7.709871,
-            45.096352
-          ],
-          [
-            7.710537,
-            45.097252
-          ],
-          [
-            7.711352,
-            45.09816
-          ],
-          [
-            7.712136,
-            45.098841
-          ],
-          [
-            7.712887,
-            45.099356
-          ],
-          [
-            7.714282,
-            45.100203
-          ],
-          [
-            7.717309,
-            45.101573
-          ],
-          [
-            7.71907,
-            45.09914
-          ],
-          [
-            7.720573,
-            45.098051
-          ],
-          [
-            7.721775,
-            45.096961
-          ],
-          [
-            7.722762,
-            45.095871
-          ],
-          [
-            7.723836,
-            45.095266
-          ],
-          [
-            7.722578,
-            45.094578
-          ],
-          [
-            7.721676,
-            45.093972
-          ],
-          [
-            7.720775,
-            45.092943
-          ],
-          [
-            7.720303,
-            45.092375
-          ],
-          [
-            7.720217,
-            45.092201
-          ],
-          [
-            7.71836,
-            45.092814
-          ],
-          [
-            7.716654,
-            45.093647
-          ],
-          [
-            7.716235,
-            45.093844
-          ],
-          [
-            7.715516,
-            45.093995
-          ],
-          [
-            7.71408,
-            45.092684
-          ],
-          [
-            7.712919,
-            45.091542
-          ],
-          [
-            7.712188,
-            45.090838
-          ],
-          [
-            7.712586,
-            45.091255
-          ]
-        ]
-      }
-    }
-  ]
-};
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -345,7 +247,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -374,9 +276,10 @@
       },
       center: [7.6869, 45.0703],
       zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

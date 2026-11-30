@@ -11,7 +11,7 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territorio 68 - Torino Emilia</title>
+  <title>Territorio 25 - Torino Palermo</title>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,7 +146,6 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
@@ -156,65 +154,35 @@
 
     // Dati GeoJSON del confine (Territorio 68 - Torino Emilia)
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "geometry": {
-        "coordinates": [
-          [
-            7.683802,
-            45.089475
-          ],
-          [
-            7.686592,
-            45.089096
-          ],
-          [
-            7.688137,
-            45.088733
-          ],
-          [
-            7.686785,
-            45.086127
-          ],
-          [
-            7.685626,
-            45.083688
-          ],
-          [
-            7.685068,
-            45.082536
-          ],
-          [
-            7.684961,
-            45.08243
-          ],
-          [
-            7.680625,
-            45.085188
-          ],
-          [
-            7.681205,
-            45.08599
-          ],
-          [
-            7.683799,
-            45.089475
-          ]
-        ],
-        "type": "LineString"
-      },
-      "properties": {
-        "_umap_options": {
-          "opacity": 1,
-          "weight": 5
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "coordinates": [
+              [7.683802, 45.089475],
+              [7.686592, 45.089096],
+              [7.688137, 45.088733],
+              [7.686785, 45.086127],
+              [7.685626, 45.083688],
+              [7.685068, 45.082536],
+              [7.684961, 45.08243],
+              [7.680625, 45.085188],
+              [7.681205, 45.08599],
+              [7.683799, 45.089475]
+            ],
+            "type": "LineString"
+          },
+          "properties": {
+            "_umap_options": {
+              "opacity": 1,
+              "weight": 5
+            }
+          },
+          "id": "kzNTY"
         }
-      },
-      "id": "kzNTY"
-    }
-  ]
-};
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -256,7 +224,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -283,11 +251,12 @@
           }
         ]
       },
-      center: [7.6869, 45.0703],
-      zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
+      center: [7.683242827864391, 45.086248031305225],
+      zoom: 15,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

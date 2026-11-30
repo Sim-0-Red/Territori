@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,99 +146,50 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 45 - Torino Derna)
+    // GeoJSON del confine Territorio 45 - Torino Derna
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "id": "c0MTA",
-      "properties": {
-        "name": "Territorio 45",
-        "_umap_options": {
-          "opacity": 1,
-          "weight": 6
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          id: "c0MTA",
+          properties: {
+            name: "Territorio 45",
+            _umap_options: {
+              opacity: 1,
+              weight: 6
+            }
+          },
+          geometry: {
+            type: "LineString",
+            coordinates: [
+              [7.7014, 45.104581],
+              [7.699318, 45.105353],
+              [7.697193, 45.105912],
+              [7.694187, 45.106805],
+              [7.692578, 45.105201],
+              [7.691311, 45.10396],
+              [7.692041, 45.103839],
+              [7.693136, 45.103718],
+              [7.694703, 45.103673],
+              [7.695304, 45.103627],
+              [7.697107, 45.103249],
+              [7.699597, 45.102644],
+              [7.699938, 45.10249],
+              [7.700399, 45.102679],
+              [7.700968, 45.103693],
+              [7.701526, 45.104548]
+            ]
+          }
         }
-      },
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            7.7014,
-            45.104581
-          ],
-          [
-            7.699318,
-            45.105353
-          ],
-          [
-            7.697193,
-            45.105912
-          ],
-          [
-            7.694187,
-            45.106805
-          ],
-          [
-            7.692578,
-            45.105201
-          ],
-          [
-            7.691311,
-            45.10396
-          ],
-          [
-            7.692041,
-            45.103839
-          ],
-          [
-            7.693136,
-            45.103718
-          ],
-          [
-            7.694703,
-            45.103673
-          ],
-          [
-            7.695304,
-            45.103627
-          ],
-          [
-            7.697107,
-            45.103249
-          ],
-          [
-            7.699597,
-            45.102644
-          ],
-          [
-            7.699938,
-            45.10249
-          ],
-          [
-            7.700399,
-            45.102679
-          ],
-          [
-            7.700968,
-            45.103693
-          ],
-          [
-            7.701526,
-            45.104548
-          ]
-        ]
-      }
-    }
-  ]
-};
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -281,7 +231,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -310,9 +260,10 @@
       },
       center: [7.6869, 45.0703],
       zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

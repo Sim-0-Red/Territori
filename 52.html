@@ -138,8 +138,7 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -147,102 +146,39 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 52 - Torino Ivrea)
+    // Dati GeoJSON del confine - Territorio 52
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "geometry": {
-        "coordinates": [
-          [
-            7.710328,
-            45.118725
-          ],
-          [
-            7.704854,
-            45.117137
-          ],
-          [
-            7.700969,
-            45.115972
-          ],
-          [
-            7.700067,
-            45.115669
-          ],
-          [
-            7.699316,
-            45.1152
-          ],
-          [
-            7.698908,
-            45.114157
-          ],
-          [
-            7.700797,
-            45.11402
-          ],
-          [
-            7.70275,
-            45.11343
-          ],
-          [
-            7.705755,
-            45.112008
-          ],
-          [
-            7.706271,
-            45.111721
-          ],
-          [
-            7.707022,
-            45.112931
-          ],
-          [
-            7.707945,
-            45.114459
-          ],
-          [
-            7.709383,
-            45.116713
-          ],
-          [
-            7.710177,
-            45.117803
-          ],
-          [
-            7.710757,
-            45.118453
-          ],
-          [
-            7.710607,
-            45.118725
-          ],
-          [
-            7.710413,
-            45.118756
-          ]
-        ],
-        "type": "LineString"
-      },
-      "properties": {
-        "_umap_options": {
-          "opacity": 1,
-          "weight": 5
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "coordinates": [
+              [7.710328, 45.118725], [7.704854, 45.117137], [7.700969, 45.115972],
+              [7.700067, 45.115669], [7.699316, 45.1152], [7.698908, 45.114157],
+              [7.700797, 45.11402], [7.70275, 45.11343], [7.705755, 45.112008],
+              [7.706271, 45.111721], [7.707022, 45.112931], [7.707945, 45.114459],
+              [7.709383, 45.116713], [7.710177, 45.117803], [7.710757, 45.118453],
+              [7.710607, 45.118725], [7.710413, 45.118756]
+            ],
+            "type": "LineString"
+          },
+          "properties": {
+            "_umap_options": {
+              "opacity": 1,
+              "weight": 5
+            }
+          },
+          "id": "MyOTI"
         }
-      },
-      "id": "MyOTI"
-    }
-  ]
-};
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -284,7 +220,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -313,9 +249,10 @@
       },
       center: [7.6869, 45.0703],
       zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

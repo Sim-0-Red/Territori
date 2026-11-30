@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<!-- Tag Open Graph per anteprima link -->
+  <!-- Tag Open Graph per anteprima link -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Territorio 83 - Torino Mortara" />
   <meta property="og:description" content="Mappa interattiva con confini e navigatore Course-Up" />
@@ -11,11 +11,18 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territorio 83 - Torino Mortara</title>
-  <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
+  <title>Territorio 83 - Torino Stradella</title>
+  <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.3.0/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.3.0/dist/maplibre-gl.js"></script>
   <style>
-    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; touch-action: none; }
+    html, body, #map {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      background: #e5e7eb;
+    }
 
     .nav-marker-wrapper {
       width: 36px;
@@ -134,208 +141,95 @@
   <div id="map"></div>
   <div id="err-box"></div>
   <script>
-    window.addEventListener('error', (ev) => {
+    function showError(msg) {
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '
-' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + msg;
       }
+    }
+
+    window.addEventListener('error', (ev) => {
+      showError(ev.message || 'Errore imprevisto');
     });
+
+    window.addEventListener('unhandledrejection', (ev) => {
+      showError('Promise error: ' + (ev.reason && ev.reason.message ? ev.reason.message : ev.reason));
+    });
+
+    if (typeof maplibregl === 'undefined') {
+      showError('Impossibile caricare MapLibre GL JS. Controlla la connessione internet o l\'accesso al CDN.');
+    }
 
     // Impostazioni vista: 2D (pitch 0) o 3D (pitch 60)
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
-    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 83 - Torino Mortara)
+    // Dati GeoJSON del confine (Territorio 83 - Torino Stradella)
     const confineGeoJSON = {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "id": "kyOTg",
-      "properties": {
-        "name": "Territorio 83"
-      },
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            7.671892,
-            45.096534
-          ],
-          [
-            7.674253,
-            45.094565
-          ],
-          [
-            7.674541,
-            45.094288
-          ],
-          [
-            7.675281,
-            45.093652
-          ],
-          [
-            7.675614,
-            45.093379
-          ],
-          [
-            7.676397,
-            45.092686
-          ],
-          [
-            7.676505,
-            45.092592
-          ],
-          [
-            7.67681,
-            45.092342
-          ],
-          [
-            7.677814,
-            45.091899
-          ],
-          [
-            7.678163,
-            45.091751
-          ],
-          [
-            7.678184,
-            45.091615
-          ],
-          [
-            7.678141,
-            45.091482
-          ],
-          [
-            7.677905,
-            45.091134
-          ],
-          [
-            7.677776,
-            45.090971
-          ],
-          [
-            7.677556,
-            45.090638
-          ],
-          [
-            7.677486,
-            45.090444
-          ],
-          [
-            7.677293,
-            45.090316
-          ],
-          [
-            7.677159,
-            45.090111
-          ],
-          [
-            7.676821,
-            45.090032
-          ],
-          [
-            7.676343,
-            45.090013
-          ],
-          [
-            7.67601,
-            45.090013
-          ],
-          [
-            7.675731,
-            45.089918
-          ],
-          [
-            7.67534,
-            45.089873
-          ],
-          [
-            7.674964,
-            45.089884
-          ],
-          [
-            7.674514,
-            45.089963
-          ],
-          [
-            7.673993,
-            45.090051
-          ],
-          [
-            7.673269,
-            45.090115
-          ],
-          [
-            7.672142,
-            45.090263
-          ],
-          [
-            7.671058,
-            45.090414
-          ],
-          [
-            7.670645,
-            45.090535
-          ],
-          [
-            7.67057,
-            45.090827
-          ],
-          [
-            7.671053,
-            45.093061
-          ],
-          [
-            7.671182,
-            45.093686
-          ],
-          [
-            7.671305,
-            45.094167
-          ],
-          [
-            7.671471,
-            45.095046
-          ],
-          [
-            7.671509,
-            45.095216
-          ],
-          [
-            7.671562,
-            45.095288
-          ],
-          [
-            7.6716,
-            45.095618
-          ],
-          [
-            7.671702,
-            45.096167
-          ],
-          [
-            7.671788,
-            45.096651
-          ],
-          [
-            7.671874,
-            45.096553
-          ]
-        ]
-      }
-    }
-  ]
-};
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "id": "kyOTg",
+          "properties": {
+            "name": "Territorio 83"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [7.671892, 45.096534],
+              [7.674253, 45.094565],
+              [7.674541, 45.094288],
+              [7.675281, 45.093652],
+              [7.675614, 45.093379],
+              [7.676397, 45.092686],
+              [7.676505, 45.092592],
+              [7.67681, 45.092342],
+              [7.677814, 45.091899],
+              [7.678163, 45.091751],
+              [7.678184, 45.091615],
+              [7.678141, 45.091482],
+              [7.677905, 45.091134],
+              [7.677776, 45.090971],
+              [7.677556, 45.090638],
+              [7.677486, 45.090444],
+              [7.677293, 45.090316],
+              [7.677159, 45.090111],
+              [7.676821, 45.090032],
+              [7.676343, 45.090013],
+              [7.67601, 45.090013],
+              [7.675731, 45.089918],
+              [7.67534, 45.089873],
+              [7.674964, 45.089884],
+              [7.674514, 45.089963],
+              [7.673993, 45.090051],
+              [7.673269, 45.090115],
+              [7.672142, 45.090263],
+              [7.671058, 45.090414],
+              [7.670645, 45.090535],
+              [7.67057, 45.090827],
+              [7.671053, 45.093061],
+              [7.671182, 45.093686],
+              [7.671305, 45.094167],
+              [7.671471, 45.095046],
+              [7.671509, 45.095216],
+              [7.671562, 45.095288],
+              [7.6716, 45.095618],
+              [7.671702, 45.096167],
+              [7.671788, 45.096651],
+              [7.671874, 45.096553]
+            ]
+          }
+        }
+      ]
+    };
 
     function extractCoords(geojson) {
       const coords = [];
@@ -377,7 +271,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: MAX_SAFE_ZOOM,
+        maxZoom: 18,
         duration: animate ? 500 : 0
       });
     }
@@ -404,11 +298,18 @@
           }
         ]
       },
-      center: [7.6869, 45.0703],
-      zoom: 13,
-      maxZoom: MAX_SAFE_ZOOM,
+      center: [7.674668726005006, 45.09313329511544],
+      zoom: 16,
       pitch: PITCH_2D
     });
+
+    map.on('error', (e) => {
+      if (e && e.error && e.error.message) {
+        showError('MapLibre: ' + e.error.message);
+      }
+    });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;
@@ -465,8 +366,8 @@
 
     // Controllo dedicato per zoom + / - anche con Course-Up attivo
     class ZoomStepControl {
-      onAdd(map) {
-        this._map = map;
+      onAdd(mapInstance) {
+        this._map = mapInstance;
         this._container = document.createElement('div');
         this._container.className = 'maplibregl-ctrl zoom-step-group';
 
@@ -498,7 +399,9 @@
       }
 
       onRemove() {
-        this._container.parentNode.removeChild(this._container);
+        if (this._container && this._container.parentNode) {
+          this._container.parentNode.removeChild(this._container);
+        }
         this._map = undefined;
       }
     }
@@ -507,8 +410,8 @@
 
     // Controllo per passare da 2D a 3D mantenendo lo stato Course-Up
     class ViewModeControl {
-      onAdd(map) {
-        this._map = map;
+      onAdd(mapInstance) {
+        this._map = mapInstance;
         this._container = document.createElement('div');
         this._container.className = 'maplibregl-ctrl';
 
@@ -550,7 +453,9 @@
       }
 
       onRemove() {
-        this._container.parentNode.removeChild(this._container);
+        if (this._container && this._container.parentNode) {
+          this._container.parentNode.removeChild(this._container);
+        }
         this._map = undefined;
       }
     }
@@ -560,8 +465,8 @@
 
     // Controllo personalizzato per attivare/disattivare Course-Up
     class CourseUpControl {
-      onAdd(map) {
-        this._map = map;
+      onAdd(mapInstance) {
+        this._map = mapInstance;
         this._container = document.createElement('div');
         this._container.className = 'maplibregl-ctrl';
 
@@ -607,7 +512,9 @@
       }
 
       onRemove() {
-        this._container.parentNode.removeChild(this._container);
+        if (this._container && this._container.parentNode) {
+          this._container.parentNode.removeChild(this._container);
+        }
         this._map = undefined;
       }
     }
