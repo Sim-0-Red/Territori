@@ -138,7 +138,8 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '
+' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -146,47 +147,99 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine - Territorio 75
+    // Dati GeoJSON del confine (Territorio 75 - Torino Oddone)
     const confineGeoJSON = {
-      type: "FeatureCollection",
-      features: [
-        {
-          type: "Feature",
-          id: "E1MTM",
-          properties: {
-            name: "Territorio 75"
-          },
-          geometry: {
-            type: "LineString",
-            coordinates: [
-              [7.671419, 45.081218],
-              [7.673566, 45.084475],
-              [7.674617, 45.086157],
-              [7.675712, 45.087869],
-              [7.670476, 45.089657],
-              [7.666141, 45.089217],
-              [7.666291, 45.088339],
-              [7.666206, 45.087702],
-              [7.666206, 45.087248],
-              [7.666206, 45.08693],
-              [7.666528, 45.086475],
-              [7.667858, 45.085051],
-              [7.668962, 45.083771],
-              [7.669649, 45.082945],
-              [7.670754, 45.081673],
-              [7.671107, 45.08118],
-              [7.671355, 45.081203]
-            ]
-          }
-        }
-      ]
-    };
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "E1MTM",
+      "properties": {
+        "name": "Territorio 75"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.671419,
+            45.081218
+          ],
+          [
+            7.673566,
+            45.084475
+          ],
+          [
+            7.674617,
+            45.086157
+          ],
+          [
+            7.675712,
+            45.087869
+          ],
+          [
+            7.670476,
+            45.089657
+          ],
+          [
+            7.666141,
+            45.089217
+          ],
+          [
+            7.666291,
+            45.088339
+          ],
+          [
+            7.666206,
+            45.087702
+          ],
+          [
+            7.666206,
+            45.087248
+          ],
+          [
+            7.666206,
+            45.08693
+          ],
+          [
+            7.666528,
+            45.086475
+          ],
+          [
+            7.667858,
+            45.085051
+          ],
+          [
+            7.668962,
+            45.083771
+          ],
+          [
+            7.669649,
+            45.082945
+          ],
+          [
+            7.670754,
+            45.081673
+          ],
+          [
+            7.671107,
+            45.08118
+          ],
+          [
+            7.671355,
+            45.081203
+          ]
+        ]
+      }
+    }
+  ]
+};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -228,7 +281,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -255,12 +308,11 @@
           }
         ]
       },
-      center: [7.671997892650047, 45.086944927439845],
-      zoom: 15,
+      center: [7.6869, 45.0703],
+      zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

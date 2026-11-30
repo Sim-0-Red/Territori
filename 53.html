@@ -138,7 +138,8 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '
+' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -146,41 +147,122 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine - Territorio 53
+    // Dati GeoJSON del confine (Territorio 53 - Torino Oxilia)
     const confineGeoJSON = {
-      "type": "FeatureCollection",
-      "features": [
-        {
-          "type": "Feature",
-          "geometry": {
-            "coordinates": [
-              [7.698892, 45.113505], [7.701339, 45.112763], [7.70428, 45.111477],
-              [7.705541, 45.110693], [7.704403, 45.108968], [7.703309, 45.107334],
-              [7.702364, 45.105874], [7.701516, 45.104655], [7.701108, 45.104829],
-              [7.699767, 45.105276], [7.697803, 45.105881], [7.696407, 45.106191],
-              [7.694293, 45.106857], [7.695281, 45.108128], [7.696976, 45.107803],
-              [7.697352, 45.109233], [7.69761, 45.110261], [7.697953, 45.11151],
-              [7.698135, 45.112274], [7.698468, 45.113628], [7.698884, 45.113496],
-              [7.69967, 45.11325]
-            ],
-            "type": "LineString"
-          },
-          "properties": {
-            "_umap_options": {
-              "opacity": 1,
-              "weight": 5
-            }
-          },
-          "id": "U2MjQ"
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          [
+            7.698892,
+            45.113505
+          ],
+          [
+            7.701339,
+            45.112763
+          ],
+          [
+            7.70428,
+            45.111477
+          ],
+          [
+            7.705541,
+            45.110693
+          ],
+          [
+            7.704403,
+            45.108968
+          ],
+          [
+            7.703309,
+            45.107334
+          ],
+          [
+            7.702364,
+            45.105874
+          ],
+          [
+            7.701516,
+            45.104655
+          ],
+          [
+            7.701108,
+            45.104829
+          ],
+          [
+            7.699767,
+            45.105276
+          ],
+          [
+            7.697803,
+            45.105881
+          ],
+          [
+            7.696407,
+            45.106191
+          ],
+          [
+            7.694293,
+            45.106857
+          ],
+          [
+            7.695281,
+            45.108128
+          ],
+          [
+            7.696976,
+            45.107803
+          ],
+          [
+            7.697352,
+            45.109233
+          ],
+          [
+            7.69761,
+            45.110261
+          ],
+          [
+            7.697953,
+            45.11151
+          ],
+          [
+            7.698135,
+            45.112274
+          ],
+          [
+            7.698468,
+            45.113628
+          ],
+          [
+            7.698884,
+            45.113496
+          ],
+          [
+            7.69967,
+            45.11325
+          ]
+        ],
+        "type": "LineString"
+      },
+      "properties": {
+        "_umap_options": {
+          "opacity": 1,
+          "weight": 5
         }
-      ]
-    };
+      },
+      "id": "U2MjQ"
+    }
+  ]
+};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -222,7 +304,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -251,10 +333,9 @@
       },
       center: [7.6869, 45.0703],
       zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

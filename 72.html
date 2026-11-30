@@ -11,7 +11,7 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territorio 72 - Torino Oddone</title>
+  <title>Territorio 72 - Torino Dora Agrigento</title>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
@@ -138,7 +138,8 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '
+' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -146,50 +147,111 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine - Territorio 72
+    // Dati GeoJSON del confine (Territorio 72 - Torino Dora Agrigento)
     const confineGeoJSON = {
-      type: "FeatureCollection",
-      features: [
-        {
-          type: "Feature",
-          id: "Q4MDI",
-          properties: {
-            name: "Territorio 72"
-          },
-          geometry: {
-            type: "LineString",
-            coordinates: [
-              [7.676289, 45.087403],
-              [7.677385, 45.086733],
-              [7.677802, 45.086506],
-              [7.678318, 45.086176],
-              [7.677786, 45.085699],
-              [7.677652, 45.085559],
-              [7.677282, 45.08501],
-              [7.676788, 45.084297],
-              [7.676429, 45.08376],
-              [7.676107, 45.083347],
-              [7.675764, 45.082809],
-              [7.674551, 45.083229],
-              [7.673591, 45.083555],
-              [7.674063, 45.08426],
-              [7.674181, 45.084422],
-              [7.674616, 45.085021],
-              [7.675088, 45.08571],
-              [7.675356, 45.086104],
-              [7.675657, 45.086555],
-              [7.676273, 45.087396]
-            ]
-          }
-        }
-      ]
-    };
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "Q4MDI",
+      "properties": {
+        "name": "Territorio 72"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.676289,
+            45.087403
+          ],
+          [
+            7.677385,
+            45.086733
+          ],
+          [
+            7.677802,
+            45.086506
+          ],
+          [
+            7.678318,
+            45.086176
+          ],
+          [
+            7.677786,
+            45.085699
+          ],
+          [
+            7.677652,
+            45.085559
+          ],
+          [
+            7.677282,
+            45.08501
+          ],
+          [
+            7.676788,
+            45.084297
+          ],
+          [
+            7.676429,
+            45.08376
+          ],
+          [
+            7.676107,
+            45.083347
+          ],
+          [
+            7.675764,
+            45.082809
+          ],
+          [
+            7.674551,
+            45.083229
+          ],
+          [
+            7.673591,
+            45.083555
+          ],
+          [
+            7.674063,
+            45.08426
+          ],
+          [
+            7.674181,
+            45.084422
+          ],
+          [
+            7.674616,
+            45.085021
+          ],
+          [
+            7.675088,
+            45.08571
+          ],
+          [
+            7.675356,
+            45.086104
+          ],
+          [
+            7.675657,
+            45.086555
+          ],
+          [
+            7.676273,
+            45.087396
+          ]
+        ]
+      }
+    }
+  ]
+};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -231,7 +293,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -258,12 +320,11 @@
           }
         ]
       },
-      center: [7.676150753137782, 45.08532387331833],
-      zoom: 16,
+      center: [7.6869, 45.0703],
+      zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

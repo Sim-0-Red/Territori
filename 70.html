@@ -11,7 +11,7 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territorio 25 - Torino Palermo</title>
+  <title>Territorio 70 - Torino Rondò Forca</title>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
@@ -138,7 +138,8 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '
+' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -146,6 +147,7 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
@@ -154,61 +156,169 @@
 
     // Dati GeoJSON del confine (Territorio 70 - Torino Rondò Forca)
     const confineGeoJSON = {
-      "type": "FeatureCollection",
-      "features": [
-        {
-          "type": "Feature",
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [7.680511, 45.084835],
-              [7.682641, 45.083441],
-              [7.682732, 45.0834],
-              [7.681681, 45.082589],
-              [7.681364, 45.082347],
-              [7.681134, 45.082233],
-              [7.681016, 45.08218],
-              [7.680967, 45.081976],
-              [7.681048, 45.081813],
-              [7.681064, 45.081748],
-              [7.680715, 45.081104],
-              [7.6805, 45.080695],
-              [7.680399, 45.080453],
-              [7.680297, 45.080256],
-              [7.680152, 45.079987],
-              [7.680146, 45.079854],
-              [7.680286, 45.079529],
-              [7.680356, 45.079362],
-              [7.680334, 45.07932],
-              [7.680302, 45.079271],
-              [7.680087, 45.078949],
-              [7.679594, 45.078244],
-              [7.678655, 45.078574],
-              [7.677513, 45.078934],
-              [7.676794, 45.07915],
-              [7.67675, 45.079373],
-              [7.676692, 45.079468],
-              [7.67703, 45.080029],
-              [7.677255, 45.08043],
-              [7.677808, 45.081207],
-              [7.678274, 45.08187],
-              [7.67858, 45.082351],
-              [7.679267, 45.083316],
-              [7.679787, 45.084013],
-              [7.68042, 45.084862],
-              [7.680522, 45.084824]
-            ]
-          },
-          "properties": {
-            "_umap_options": {
-              "opacity": 1,
-              "weight": 6
-            }
-          },
-          "id": "HC0rI"
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.680511,
+            45.084835
+          ],
+          [
+            7.682641,
+            45.083441
+          ],
+          [
+            7.682732,
+            45.0834
+          ],
+          [
+            7.681681,
+            45.082589
+          ],
+          [
+            7.681364,
+            45.082347
+          ],
+          [
+            7.681134,
+            45.082233
+          ],
+          [
+            7.681016,
+            45.08218
+          ],
+          [
+            7.680967,
+            45.081976
+          ],
+          [
+            7.681048,
+            45.081813
+          ],
+          [
+            7.681064,
+            45.081748
+          ],
+          [
+            7.680715,
+            45.081104
+          ],
+          [
+            7.6805,
+            45.080695
+          ],
+          [
+            7.680399,
+            45.080453
+          ],
+          [
+            7.680297,
+            45.080256
+          ],
+          [
+            7.680152,
+            45.079987
+          ],
+          [
+            7.680146,
+            45.079854
+          ],
+          [
+            7.680286,
+            45.079529
+          ],
+          [
+            7.680356,
+            45.079362
+          ],
+          [
+            7.680334,
+            45.07932
+          ],
+          [
+            7.680302,
+            45.079271
+          ],
+          [
+            7.680087,
+            45.078949
+          ],
+          [
+            7.679594,
+            45.078244
+          ],
+          [
+            7.678655,
+            45.078574
+          ],
+          [
+            7.677513,
+            45.078934
+          ],
+          [
+            7.676794,
+            45.07915
+          ],
+          [
+            7.67675,
+            45.079373
+          ],
+          [
+            7.676692,
+            45.079468
+          ],
+          [
+            7.67703,
+            45.080029
+          ],
+          [
+            7.677255,
+            45.08043
+          ],
+          [
+            7.677808,
+            45.081207
+          ],
+          [
+            7.678274,
+            45.08187
+          ],
+          [
+            7.67858,
+            45.082351
+          ],
+          [
+            7.679267,
+            45.083316
+          ],
+          [
+            7.679787,
+            45.084013
+          ],
+          [
+            7.68042,
+            45.084862
+          ],
+          [
+            7.680522,
+            45.084824
+          ]
+        ]
+      },
+      "properties": {
+        "_umap_options": {
+          "opacity": 1,
+          "weight": 6
         }
-      ]
-    };
+      },
+      "id": "HC0rI"
+    }
+  ]
+};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -250,7 +360,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -277,12 +387,11 @@
           }
         ]
       },
-      center: [7.67992613451087, 45.08140739854707],
-      zoom: 16,
+      center: [7.6869, 45.0703],
+      zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

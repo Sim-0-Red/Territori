@@ -138,7 +138,8 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '
+' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -146,58 +147,131 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // GeoJSON del confine Territorio 41 - Torino Taranto
+    // Dati GeoJSON del confine (Territorio 41 - Torino Taranto)
     const confineGeoJSON = {
-      type: "FeatureCollection",
-      features: [
-        {
-          type: "Feature",
-          id: "EwMjg",
-          properties: {
-            name: "Territorio 41",
-            _umap_options: {
-              opacity: 1,
-              weight: 5
-            }
-          },
-          geometry: {
-            type: "LineString",
-            coordinates: [
-              [7.702167, 45.09569],
-              [7.704474, 45.094699],
-              [7.706782, 45.093791],
-              [7.707201, 45.093639],
-              [7.708617, 45.095319],
-              [7.709798, 45.096621],
-              [7.711172, 45.098157],
-              [7.712417, 45.099126],
-              [7.714295, 45.1002],
-              [7.713383, 45.101487],
-              [7.709379, 45.103378],
-              [7.706599, 45.102531],
-              [7.705601, 45.101048],
-              [7.70514, 45.10017],
-              [7.704796, 45.099693],
-              [7.704635, 45.099497],
-              [7.70426, 45.099338],
-              [7.703745, 45.098747],
-              [7.703627, 45.098513],
-              [7.703519, 45.097582],
-              [7.703347, 45.097242],
-              [7.703165, 45.097166],
-              [7.702199, 45.095701],
-              [7.702618, 45.096394]
-            ]
-          }
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "EwMjg",
+      "properties": {
+        "name": "Territorio 41",
+        "_umap_options": {
+          "opacity": 1,
+          "weight": 5
         }
-      ]
-    };
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.702167,
+            45.09569
+          ],
+          [
+            7.704474,
+            45.094699
+          ],
+          [
+            7.706782,
+            45.093791
+          ],
+          [
+            7.707201,
+            45.093639
+          ],
+          [
+            7.708617,
+            45.095319
+          ],
+          [
+            7.709798,
+            45.096621
+          ],
+          [
+            7.711172,
+            45.098157
+          ],
+          [
+            7.712417,
+            45.099126
+          ],
+          [
+            7.714295,
+            45.1002
+          ],
+          [
+            7.713383,
+            45.101487
+          ],
+          [
+            7.709379,
+            45.103378
+          ],
+          [
+            7.706599,
+            45.102531
+          ],
+          [
+            7.705601,
+            45.101048
+          ],
+          [
+            7.70514,
+            45.10017
+          ],
+          [
+            7.704796,
+            45.099693
+          ],
+          [
+            7.704635,
+            45.099497
+          ],
+          [
+            7.70426,
+            45.099338
+          ],
+          [
+            7.703745,
+            45.098747
+          ],
+          [
+            7.703627,
+            45.098513
+          ],
+          [
+            7.703519,
+            45.097582
+          ],
+          [
+            7.703347,
+            45.097242
+          ],
+          [
+            7.703165,
+            45.097166
+          ],
+          [
+            7.702199,
+            45.095701
+          ],
+          [
+            7.702618,
+            45.096394
+          ]
+        ]
+      }
+    }
+  ]
+};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -239,7 +313,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -268,10 +342,9 @@
       },
       center: [7.6869, 45.0703],
       zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

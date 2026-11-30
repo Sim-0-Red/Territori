@@ -11,7 +11,7 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territorio 80 - Torino Svizzera B</title>
+  <title>Territorio 80 - Torino Svizzera</title>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
@@ -138,7 +138,8 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '
+' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -146,47 +147,90 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 80 - Torino Svizzera B)
+    // Dati GeoJSON del confine (Territorio 80 - Torino Svizzera)
     const confineGeoJSON = {
-      "type": "FeatureCollection",
-      "features": [
-        {
-          "type": "Feature",
-          "id": "M0NDE",
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [7.654726, 45.091429],
-              [7.660113, 45.091717],
-              [7.662281, 45.091884],
-              [7.662397, 45.091626],
-              [7.661174, 45.090732],
-              [7.659264, 45.089414],
-              [7.657826, 45.088339],
-              [7.656034, 45.087112],
-              [7.65494, 45.086339],
-              [7.651978, 45.087309],
-              [7.653201, 45.089384],
-              [7.654263, 45.090963],
-              [7.654499, 45.091315],
-              [7.654719, 45.091429]
-            ]
-          },
-          "properties": {
-            "_umap_options": {
-              "opacity": 1,
-              "weight": 5
-            }
-          }
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "M0NDE",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.654726,
+            45.091429
+          ],
+          [
+            7.660113,
+            45.091717
+          ],
+          [
+            7.662281,
+            45.091884
+          ],
+          [
+            7.662397,
+            45.091626
+          ],
+          [
+            7.661174,
+            45.090732
+          ],
+          [
+            7.659264,
+            45.089414
+          ],
+          [
+            7.657826,
+            45.088339
+          ],
+          [
+            7.656034,
+            45.087112
+          ],
+          [
+            7.65494,
+            45.086339
+          ],
+          [
+            7.651978,
+            45.087309
+          ],
+          [
+            7.653201,
+            45.089384
+          ],
+          [
+            7.654263,
+            45.090963
+          ],
+          [
+            7.654499,
+            45.091315
+          ],
+          [
+            7.654719,
+            45.091429
+          ]
+        ]
+      },
+      "properties": {
+        "_umap_options": {
+          "opacity": 1,
+          "weight": 5
         }
-      ]
-    };
+      }
+    }
+  ]
+};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -228,7 +272,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -255,12 +299,11 @@
           }
         ]
       },
-      center: [7.656644618727354, 45.08948246652028],
-      zoom: 18,
+      center: [7.6869, 45.0703],
+      zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

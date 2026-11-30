@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <!-- Tag Open Graph per anteprima link -->
+<!-- Tag Open Graph per anteprima link -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Territorio 85 - Torino Bibiana" />
   <meta property="og:description" content="Mappa interattiva con confini e navigatore Course-Up" />
@@ -11,18 +11,11 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territorio 85 - Torino Stradella B</title>
-  <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.3.0/dist/maplibre-gl.css" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.3.0/dist/maplibre-gl.js"></script>
+  <title>Territorio 85 - Torino Bibiana</title>
+  <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
-    html, body, #map {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-      background: #e5e7eb;
-    }
+    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; touch-action: none; }
 
     .nav-marker-wrapper {
       width: 36px;
@@ -141,72 +134,116 @@
   <div id="map"></div>
   <div id="err-box"></div>
   <script>
-    function showError(msg) {
+    window.addEventListener('error', (ev) => {
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + msg;
+        box.textContent += (box.textContent ? '
+' : '') + (ev.message || 'Errore');
       }
-    }
-
-    window.addEventListener('error', (ev) => {
-      showError(ev.message || 'Errore imprevisto');
     });
-
-    window.addEventListener('unhandledrejection', (ev) => {
-      showError('Promise error: ' + (ev.reason && ev.reason.message ? ev.reason.message : ev.reason));
-    });
-
-    if (typeof maplibregl === 'undefined') {
-      showError('Impossibile caricare MapLibre GL JS. Controlla la connessione internet o l\'accesso al CDN.');
-    }
 
     // Impostazioni vista: 2D (pitch 0) o 3D (pitch 60)
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 85 - Torino Stradella B)
+    // Dati GeoJSON del confine (Territorio 85 - Torino Bibiana)
     const confineGeoJSON = {
-      "type": "FeatureCollection",
-      "features": [
-        {
-          "type": "Feature",
-          "id": "E0MzA",
-          "properties": {
-            "name": "Territorio 85"
-          },
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [7.674407, 45.09455],
-              [7.67497, 45.095243],
-              [7.675823, 45.096212],
-              [7.676451, 45.096954],
-              [7.677755, 45.096791],
-              [7.679257, 45.096613],
-              [7.679456, 45.096583],
-              [7.679236, 45.096121],
-              [7.678855, 45.095315],
-              [7.678463, 45.094444],
-              [7.678077, 45.093679],
-              [7.677696, 45.092895],
-              [7.677379, 45.092156],
-              [7.676934, 45.092353],
-              [7.676215, 45.092944],
-              [7.675705, 45.093391],
-              [7.67497, 45.094035],
-              [7.674406, 45.09455]
-            ]
-          }
-        }
-      ]
-    };
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "E0MzA",
+      "properties": {
+        "name": "Territorio 85"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.674407,
+            45.09455
+          ],
+          [
+            7.67497,
+            45.095243
+          ],
+          [
+            7.675823,
+            45.096212
+          ],
+          [
+            7.676451,
+            45.096954
+          ],
+          [
+            7.677755,
+            45.096791
+          ],
+          [
+            7.679257,
+            45.096613
+          ],
+          [
+            7.679456,
+            45.096583
+          ],
+          [
+            7.679236,
+            45.096121
+          ],
+          [
+            7.678855,
+            45.095315
+          ],
+          [
+            7.678463,
+            45.094444
+          ],
+          [
+            7.678077,
+            45.093679
+          ],
+          [
+            7.677696,
+            45.092895
+          ],
+          [
+            7.677379,
+            45.092156
+          ],
+          [
+            7.676934,
+            45.092353
+          ],
+          [
+            7.676215,
+            45.092944
+          ],
+          [
+            7.675705,
+            45.093391
+          ],
+          [
+            7.67497,
+            45.094035
+          ],
+          [
+            7.674406,
+            45.09455
+          ]
+        ]
+      }
+    }
+  ]
+};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -248,7 +285,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -275,18 +312,11 @@
           }
         ]
       },
-      center: [7.6761280073655955, 45.0942088059243],
-      zoom: 16,
+      center: [7.6869, 45.0703],
+      zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
-
-    map.on('error', (e) => {
-      if (e && e.error && e.error.message) {
-        showError('MapLibre: ' + e.error.message);
-      }
-    });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;
@@ -343,8 +373,8 @@
 
     // Controllo dedicato per zoom + / - anche con Course-Up attivo
     class ZoomStepControl {
-      onAdd(mapInstance) {
-        this._map = mapInstance;
+      onAdd(map) {
+        this._map = map;
         this._container = document.createElement('div');
         this._container.className = 'maplibregl-ctrl zoom-step-group';
 
@@ -376,9 +406,7 @@
       }
 
       onRemove() {
-        if (this._container && this._container.parentNode) {
-          this._container.parentNode.removeChild(this._container);
-        }
+        this._container.parentNode.removeChild(this._container);
         this._map = undefined;
       }
     }
@@ -387,8 +415,8 @@
 
     // Controllo per passare da 2D a 3D mantenendo lo stato Course-Up
     class ViewModeControl {
-      onAdd(mapInstance) {
-        this._map = mapInstance;
+      onAdd(map) {
+        this._map = map;
         this._container = document.createElement('div');
         this._container.className = 'maplibregl-ctrl';
 
@@ -430,9 +458,7 @@
       }
 
       onRemove() {
-        if (this._container && this._container.parentNode) {
-          this._container.parentNode.removeChild(this._container);
-        }
+        this._container.parentNode.removeChild(this._container);
         this._map = undefined;
       }
     }
@@ -442,8 +468,8 @@
 
     // Controllo personalizzato per attivare/disattivare Course-Up
     class CourseUpControl {
-      onAdd(mapInstance) {
-        this._map = mapInstance;
+      onAdd(map) {
+        this._map = map;
         this._container = document.createElement('div');
         this._container.className = 'maplibregl-ctrl';
 
@@ -489,9 +515,7 @@
       }
 
       onRemove() {
-        if (this._container && this._container.parentNode) {
-          this._container.parentNode.removeChild(this._container);
-        }
+        this._container.parentNode.removeChild(this._container);
         this._map = undefined;
       }
     }

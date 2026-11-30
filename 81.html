@@ -11,7 +11,7 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territorio 81 - Torino Borgaro</title>
+  <title>Territorio 81 - Torino Nole</title>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
@@ -138,7 +138,8 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '
+' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -146,53 +147,114 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 81 - Torino Borgaro)
+    // Dati GeoJSON del confine (Territorio 81 - Torino Nole)
     const confineGeoJSON = {
-      "type": "FeatureCollection",
-      "features": [
-        {
-          "type": "Feature",
-          "id": "IwNTI",
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [7.658684, 45.096451],
-              [7.657826, 45.096231],
-              [7.656946, 45.09489],
-              [7.655959, 45.093512],
-              [7.654865, 45.091846],
-              [7.654768, 45.091679],
-              [7.655036, 45.091528],
-              [7.656796, 45.091626],
-              [7.660411, 45.091831],
-              [7.662343, 45.091944],
-              [7.662794, 45.091952],
-              [7.662874, 45.093535],
-              [7.662874, 45.093906],
-              [7.662895, 45.094675],
-              [7.66289, 45.09505],
-              [7.662793, 45.095042],
-              [7.662514, 45.09533],
-              [7.662509, 45.095371],
-              [7.661452, 45.095686],
-              [7.658704, 45.096451]
-            ]
-          },
-          "properties": {
-            "_umap_options": {
-              "opacity": 1,
-              "weight": 5
-            }
-          }
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "IwNTI",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.658684,
+            45.096451
+          ],
+          [
+            7.657826,
+            45.096231
+          ],
+          [
+            7.656946,
+            45.09489
+          ],
+          [
+            7.655959,
+            45.093512
+          ],
+          [
+            7.654865,
+            45.091846
+          ],
+          [
+            7.654768,
+            45.091679
+          ],
+          [
+            7.655036,
+            45.091528
+          ],
+          [
+            7.656796,
+            45.091626
+          ],
+          [
+            7.660411,
+            45.091831
+          ],
+          [
+            7.662343,
+            45.091944
+          ],
+          [
+            7.662794,
+            45.091952
+          ],
+          [
+            7.662874,
+            45.093535
+          ],
+          [
+            7.662874,
+            45.093906
+          ],
+          [
+            7.662895,
+            45.094675
+          ],
+          [
+            7.66289,
+            45.09505
+          ],
+          [
+            7.662793,
+            45.095042
+          ],
+          [
+            7.662514,
+            45.09533
+          ],
+          [
+            7.662509,
+            45.095371
+          ],
+          [
+            7.661452,
+            45.095686
+          ],
+          [
+            7.658704,
+            45.096451
+          ]
+        ]
+      },
+      "properties": {
+        "_umap_options": {
+          "opacity": 1,
+          "weight": 5
         }
-      ]
-    };
+      }
+    }
+  ]
+};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -234,7 +296,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -261,12 +323,11 @@
           }
         ]
       },
-      center: [7.660451419297486, 45.094579928192985],
-      zoom: 17,
+      center: [7.6869, 45.0703],
+      zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

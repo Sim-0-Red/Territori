@@ -138,7 +138,8 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '
+' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -146,40 +147,71 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine Territorio 61
+    // Dati GeoJSON del confine (Territorio 61 - Torino Palestrina)
     const confineGeoJSON = {
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          id: 'cwNTI',
-          properties: {
-            name: 'Territorio 61'
-          },
-          geometry: {
-            type: 'LineString',
-            coordinates: [
-              [7.690657, 45.093679],
-              [7.691827, 45.093271],
-              [7.69349, 45.092764],
-              [7.693469, 45.092053],
-              [7.69246, 45.090607],
-              [7.691161, 45.090933],
-              [7.689509, 45.091334],
-              [7.689959, 45.092242],
-              [7.690292, 45.092946],
-              [7.690655, 45.093663]
-            ]
-          }
-        }
-      ]
-    };
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "cwNTI",
+      "properties": {
+        "name": "Territorio 61"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.690657,
+            45.093679
+          ],
+          [
+            7.691827,
+            45.093271
+          ],
+          [
+            7.69349,
+            45.092764
+          ],
+          [
+            7.693469,
+            45.092053
+          ],
+          [
+            7.69246,
+            45.090607
+          ],
+          [
+            7.691161,
+            45.090933
+          ],
+          [
+            7.689509,
+            45.091334
+          ],
+          [
+            7.689959,
+            45.092242
+          ],
+          [
+            7.690292,
+            45.092946
+          ],
+          [
+            7.690655,
+            45.093663
+          ]
+        ]
+      }
+    }
+  ]
+};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -221,7 +253,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -248,12 +280,11 @@
           }
         ]
       },
-      center: [7.691186007479086, 45.09196308605161],
-      zoom: 17,
+      center: [7.6869, 45.0703],
+      zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;
@@ -638,5 +669,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
-

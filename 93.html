@@ -138,7 +138,8 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '
+' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -146,6 +147,7 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
@@ -154,37 +156,73 @@
 
     // Dati GeoJSON del confine (Territorio 93 - Torino Nigra)
     const confineGeoJSON = {
-      "type": "FeatureCollection",
-      "features": [
-        {
-          "type": "Feature",
-          "geometry": {
-            "coordinates": [
-              [7.679112, 45.104304],
-              [7.681342, 45.104168],
-              [7.680968, 45.102025],
-              [7.680775, 45.100828],
-              [7.680539, 45.098897],
-              [7.679316, 45.099018],
-              [7.678274, 45.099109],
-              [7.678468, 45.100412],
-              [7.678629, 45.101328],
-              [7.678747, 45.102168],
-              [7.678897, 45.103054],
-              [7.679111, 45.104304]
-            ],
-            "type": "LineString"
-          },
-          "properties": {
-            "_umap_options": {
-              "opacity": 1,
-              "weight": 5
-            }
-          },
-          "id": "cxMzg"
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          [
+            7.679112,
+            45.104304
+          ],
+          [
+            7.681342,
+            45.104168
+          ],
+          [
+            7.680968,
+            45.102025
+          ],
+          [
+            7.680775,
+            45.100828
+          ],
+          [
+            7.680539,
+            45.098897
+          ],
+          [
+            7.679316,
+            45.099018
+          ],
+          [
+            7.678274,
+            45.099109
+          ],
+          [
+            7.678468,
+            45.100412
+          ],
+          [
+            7.678629,
+            45.101328
+          ],
+          [
+            7.678747,
+            45.102168
+          ],
+          [
+            7.678897,
+            45.103054
+          ],
+          [
+            7.679111,
+            45.104304
+          ]
+        ],
+        "type": "LineString"
+      },
+      "properties": {
+        "_umap_options": {
+          "opacity": 1,
+          "weight": 5
         }
-      ]
-    };
+      },
+      "id": "cxMzg"
+    }
+  ]
+};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -226,7 +264,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -253,12 +291,11 @@
           }
         ]
       },
-      center: [7.680335377374827, 45.1019185649638],
-      zoom: 16,
+      center: [7.6869, 45.0703],
+      zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

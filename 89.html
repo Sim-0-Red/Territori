@@ -138,7 +138,8 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '
+' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -146,6 +147,7 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
@@ -154,42 +156,93 @@
 
     // Dati GeoJSON del confine (Territorio 89 - Torino Borgaro)
     const confineGeoJSON = {
-      "type": "FeatureCollection",
-      "features": [
-        {
-          "type": "Feature",
-          "geometry": {
-            "coordinates": [
-              [7.662879, 45.095739],
-              [7.662579, 45.095595],
-              [7.660454, 45.096208],
-              [7.658855, 45.096708],
-              [7.658437, 45.097284],
-              [7.659596, 45.098935],
-              [7.660701, 45.100533],
-              [7.661796, 45.102138],
-              [7.662869, 45.103766],
-              [7.663115, 45.104062],
-              [7.663158, 45.103494],
-              [7.663072, 45.102002],
-              [7.663083, 45.100404],
-              [7.663019, 45.099457],
-              [7.662954, 45.097579],
-              [7.662878, 45.095754],
-              [7.662921, 45.096557]
-            ],
-            "type": "LineString"
-          },
-          "properties": {
-            "_umap_options": {
-              "opacity": 1,
-              "weight": 5
-            }
-          },
-          "id": "M5MTI"
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          [
+            7.662879,
+            45.095739
+          ],
+          [
+            7.662579,
+            45.095595
+          ],
+          [
+            7.660454,
+            45.096208
+          ],
+          [
+            7.658855,
+            45.096708
+          ],
+          [
+            7.658437,
+            45.097284
+          ],
+          [
+            7.659596,
+            45.098935
+          ],
+          [
+            7.660701,
+            45.100533
+          ],
+          [
+            7.661796,
+            45.102138
+          ],
+          [
+            7.662869,
+            45.103766
+          ],
+          [
+            7.663115,
+            45.104062
+          ],
+          [
+            7.663158,
+            45.103494
+          ],
+          [
+            7.663072,
+            45.102002
+          ],
+          [
+            7.663083,
+            45.100404
+          ],
+          [
+            7.663019,
+            45.099457
+          ],
+          [
+            7.662954,
+            45.097579
+          ],
+          [
+            7.662878,
+            45.095754
+          ],
+          [
+            7.662921,
+            45.096557
+          ]
+        ],
+        "type": "LineString"
+      },
+      "properties": {
+        "_umap_options": {
+          "opacity": 1,
+          "weight": 5
         }
-      ]
-    };
+      },
+      "id": "M5MTI"
+    }
+  ]
+};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -231,7 +284,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -258,12 +311,11 @@
           }
         ]
       },
-      center: [7.661751256860311, 45.09972237421942],
-      zoom: 16,
+      center: [7.6869, 45.0703],
+      zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;
@@ -648,4 +700,3 @@
   </script>
 </body>
 </html>
-```[cite: 4]

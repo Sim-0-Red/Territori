@@ -138,7 +138,8 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '
+' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -146,64 +147,155 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // GeoJSON del confine Territorio 37 - Torino Bologna
+    // Dati GeoJSON del confine (Territorio 37 - Torino Bologna)
     const confineGeoJSON = {
-      type: "FeatureCollection",
-      features: [
-        {
-          type: "Feature",
-          id: "g4OTM",
-          properties: {
-            name: "Territorio 37",
-            _umap_options: {
-              opacity: 1,
-              weight: 5
-            }
-          },
-          geometry: {
-            type: "LineString",
-            coordinates: [
-              [7.70438, 45.086674],
-              [7.703972, 45.086629],
-              [7.702759, 45.086985],
-              [7.702318, 45.086775],
-              [7.701776, 45.087298],
-              [7.700053, 45.087884],
-              [7.698754, 45.088285],
-              [7.69809, 45.088483],
-              [7.698068, 45.08874],
-              [7.698551, 45.089103],
-              [7.700419, 45.090531],
-              [7.701401, 45.091303],
-              [7.701996, 45.091715],
-              [7.703027, 45.09257],
-              [7.703043, 45.092601],
-              [7.703172, 45.09254],
-              [7.703295, 45.092499],
-              [7.703418, 45.092502],
-              [7.703638, 45.092521],
-              [7.704055, 45.092107],
-              [7.704479, 45.091626],
-              [7.704846, 45.091204],
-              [7.705409, 45.090637],
-              [7.706236, 45.08971],
-              [7.707314, 45.088446],
-              [7.707695, 45.087988],
-              [7.706622, 45.087507],
-              [7.705313, 45.086902],
-              [7.704674, 45.086629],
-              [7.704393, 45.086661]
-            ]
-          }
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "g4OTM",
+      "properties": {
+        "name": "Territorio 37",
+        "_umap_options": {
+          "opacity": 1,
+          "weight": 5
         }
-      ]
-    };
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.70438,
+            45.086674
+          ],
+          [
+            7.703972,
+            45.086629
+          ],
+          [
+            7.702759,
+            45.086985
+          ],
+          [
+            7.702318,
+            45.086775
+          ],
+          [
+            7.701776,
+            45.087298
+          ],
+          [
+            7.700053,
+            45.087884
+          ],
+          [
+            7.698754,
+            45.088285
+          ],
+          [
+            7.69809,
+            45.088483
+          ],
+          [
+            7.698068,
+            45.08874
+          ],
+          [
+            7.698551,
+            45.089103
+          ],
+          [
+            7.700419,
+            45.090531
+          ],
+          [
+            7.701401,
+            45.091303
+          ],
+          [
+            7.701996,
+            45.091715
+          ],
+          [
+            7.703027,
+            45.09257
+          ],
+          [
+            7.703043,
+            45.092601
+          ],
+          [
+            7.703172,
+            45.09254
+          ],
+          [
+            7.703295,
+            45.092499
+          ],
+          [
+            7.703418,
+            45.092502
+          ],
+          [
+            7.703638,
+            45.092521
+          ],
+          [
+            7.704055,
+            45.092107
+          ],
+          [
+            7.704479,
+            45.091626
+          ],
+          [
+            7.704846,
+            45.091204
+          ],
+          [
+            7.705409,
+            45.090637
+          ],
+          [
+            7.706236,
+            45.08971
+          ],
+          [
+            7.707314,
+            45.088446
+          ],
+          [
+            7.707695,
+            45.087988
+          ],
+          [
+            7.706622,
+            45.087507
+          ],
+          [
+            7.705313,
+            45.086902
+          ],
+          [
+            7.704674,
+            45.086629
+          ],
+          [
+            7.704393,
+            45.086661
+          ]
+        ]
+      }
+    }
+  ]
+};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -245,7 +337,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -274,10 +366,9 @@
       },
       center: [7.6869, 45.0703],
       zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

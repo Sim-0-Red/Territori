@@ -11,7 +11,7 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territorio 25 - Torino Palermo</title>
+  <title>Territorio 69 - Torino Emilia</title>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
@@ -138,7 +138,8 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '
+' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -146,6 +147,7 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
@@ -154,36 +156,69 @@
 
     // Dati GeoJSON del confine (Territorio 69 - Torino Emilia)
     const confineGeoJSON = {
-      "type": "FeatureCollection",
-      "features": [
-        {
-          "type": "Feature",
-          "geometry": {
-            "coordinates": [
-              [7.688221, 45.088611],
-              [7.689165, 45.088399],
-              [7.690667, 45.087672],
-              [7.689208, 45.085521],
-              [7.687877, 45.083476],
-              [7.687469, 45.082945],
-              [7.686504, 45.081476],
-              [7.685044, 45.0824],
-              [7.68571, 45.083627],
-              [7.687019, 45.086187],
-              [7.688263, 45.088642]
-            ],
-            "type": "LineString"
-          },
-          "properties": {
-            "_umap_options": {
-              "opacity": 1,
-              "weight": 5
-            }
-          },
-          "id": "czMDA"
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          [
+            7.688221,
+            45.088611
+          ],
+          [
+            7.689165,
+            45.088399
+          ],
+          [
+            7.690667,
+            45.087672
+          ],
+          [
+            7.689208,
+            45.085521
+          ],
+          [
+            7.687877,
+            45.083476
+          ],
+          [
+            7.687469,
+            45.082945
+          ],
+          [
+            7.686504,
+            45.081476
+          ],
+          [
+            7.685044,
+            45.0824
+          ],
+          [
+            7.68571,
+            45.083627
+          ],
+          [
+            7.687019,
+            45.086187
+          ],
+          [
+            7.688263,
+            45.088642
+          ]
+        ],
+        "type": "LineString"
+      },
+      "properties": {
+        "_umap_options": {
+          "opacity": 1,
+          "weight": 5
         }
-      ]
-    };
+      },
+      "id": "czMDA"
+    }
+  ]
+};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -225,7 +260,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -252,12 +287,11 @@
           }
         ]
       },
-      center: [7.687350167502435, 45.08540719965171],
-      zoom: 16,
+      center: [7.6869, 45.0703],
+      zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;

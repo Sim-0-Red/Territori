@@ -138,7 +138,8 @@
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '
+' : '') + (ev.message || 'Errore');
       }
     });
 
@@ -146,45 +147,91 @@
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine Territorio 64
+    // Dati GeoJSON del confine (Territorio 64 - Torino Crispi)
     const confineGeoJSON = {
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          id: 'U1ODk',
-          properties: {
-            name: 'Territorio 64'
-          },
-          geometry: {
-            type: 'LineString',
-            coordinates: [
-              [7.68585, 45.092498],
-              [7.687256, 45.09246],
-              [7.688598, 45.092483],
-              [7.689896, 45.092513],
-              [7.689166, 45.090901],
-              [7.688576, 45.089698],
-              [7.688329, 45.089153],
-              [7.688072, 45.089191],
-              [7.686548, 45.089373],
-              [7.683897, 45.089721],
-              [7.684423, 45.090432],
-              [7.684884, 45.091295],
-              [7.685163, 45.091703],
-              [7.685442, 45.091968],
-              [7.685849, 45.092482]
-            ]
-          }
-        }
-      ]
-    };
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "U1ODk",
+      "properties": {
+        "name": "Territorio 64"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.68585,
+            45.092498
+          ],
+          [
+            7.687256,
+            45.09246
+          ],
+          [
+            7.688598,
+            45.092483
+          ],
+          [
+            7.689896,
+            45.092513
+          ],
+          [
+            7.689166,
+            45.090901
+          ],
+          [
+            7.688576,
+            45.089698
+          ],
+          [
+            7.688329,
+            45.089153
+          ],
+          [
+            7.688072,
+            45.089191
+          ],
+          [
+            7.686548,
+            45.089373
+          ],
+          [
+            7.683897,
+            45.089721
+          ],
+          [
+            7.684423,
+            45.090432
+          ],
+          [
+            7.684884,
+            45.091295
+          ],
+          [
+            7.685163,
+            45.091703
+          ],
+          [
+            7.685442,
+            45.091968
+          ],
+          [
+            7.685849,
+            45.092482
+          ]
+        ]
+      }
+    }
+  ]
+};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -226,7 +273,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -253,12 +300,11 @@
           }
         ]
       },
-      center: [7.687039846241147, 45.090884479180055],
-      zoom: 16,
+      center: [7.6869, 45.0703],
+      zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;
@@ -643,4 +689,3 @@
   </script>
 </body>
 </html>
-```[cite: 4]
