@@ -32,7 +32,6 @@
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
     }
 
-    /* Pulsante per attivare/disattivare Course-Up */
     .course-up-btn {
       background: #ffffff;
       border: none;
@@ -54,7 +53,6 @@
       color: #ffffff;
     }
 
-    /* Pulsante per alternare vista 2D / 3D */
     .view-mode-btn {
       background: #ffffff;
       border: none;
@@ -76,7 +74,6 @@
       color: #ffffff;
     }
 
-    /* Controlli zoom + / - compatibili con Course-Up */
     .zoom-step-group {
       display: flex;
       flex-direction: column;
@@ -128,10 +125,58 @@
       max-height: 35vh;
       overflow: auto;
     }
+  
+    /* === RICERCA VIA E ITINERARIO === */
+    .search-widget { position: fixed; top: 10px; left: 10px; z-index: 20; max-width: calc(100vw - 80px); font-family: system-ui, -apple-system, sans-serif; }
+    .search-toggle-btn { width: 36px; height: 36px; border: none; border-radius: 6px; background: #ffffff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.12); cursor: pointer; font-size: 17px; display: flex; align-items: center; justify-content: center; color: #1e293b; }
+    .search-panel { display: none; background: #ffffff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); padding: 8px; width: 300px; max-width: calc(100vw - 24px); }
+    .search-panel.open { display: block; }
+    .search-bar { display: flex; gap: 6px; align-items: center; }
+    .search-input { flex: 1; min-width: 0; border: 1px solid #cbd5e1; border-radius: 5px; padding: 7px 9px; font-size: 13px; outline: none; }
+    .search-input:focus { border-color: #0066ff; }
+    .icon-btn { border: none; border-radius: 5px; background: #f1f5f9; color: #334155; cursor: pointer; padding: 6px 8px; font-size: 13px; font-weight: 600; }
+    .icon-btn:hover { background: #e2e8f0; }
+    .search-results { margin-top: 6px; max-height: 210px; overflow-y: auto; border-top: 1px solid #e2e8f0; }
+    .search-item { padding: 7px 8px; font-size: 12.5px; color: #1e293b; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+    .search-item:hover { background: #eff6ff; }
+    .route-box { margin-top: 8px; padding-top: 8px; border-top: 1px solid #e2e8f0; display: none; font-size: 12px; color: #1e293b; }
+    .route-box.visible { display: block; }
+    .route-actions { display: flex; gap: 6px; margin-top: 6px; align-items: center; flex-wrap: wrap; }
+    .route-btn { border: none; border-radius: 5px; background: #0066ff; color: #ffffff; cursor: pointer; padding: 5px 9px; font-size: 12px; font-weight: 600; }
+    .route-btn.secondary { background: #64748b; }
+    .route-mode-select { border: 1px solid #cbd5e1; border-radius: 5px; padding: 4px 6px; font-size: 12px; background: #ffffff; }
+    .dest-pin { width: 18px; height: 18px; border-radius: 50%; background: #ea580c; border: 3px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
   </style>
 </head>
 <body>
   <div id="map"></div>
+
+  <div class="search-widget" id="searchWidget">
+    <button type="button" class="search-toggle-btn" id="searchToggleBtn" title="Cerca via">🔍</button>
+    <div class="search-panel" id="searchPanel">
+      <div class="search-bar">
+        <input type="text" class="search-input" id="streetInput" placeholder="Digita nome via (es. Via Po)..." autocomplete="off" />
+        <button type="button" class="icon-btn" id="closeSearchBtn" title="Chiudi">✕</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+      <div class="route-box" id="routeBox">
+        <div id="routeTargetLabel" style="font-weight:600;"></div>
+        <div id="routeInfoLabel" style="color:#475569; margin-top:2px;"></div>
+        <div class="route-actions">
+          <select id="routeProfileSelect" class="route-mode-select" title="Tipo percorso">
+            <option value="driving">Auto</option>
+            <option value="foot">A piedi</option>
+            <option value="bike">Bici</option>
+          </select>
+          <button type="button" class="route-btn" id="calcRouteBtn">Itinerario da qui</button>
+          <button type="button" class="route-btn secondary" id="clearRouteBtn">Pulisci</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
   <div id="err-box"></div>
   <script>
     window.addEventListener('error', (ev) => {
@@ -142,17 +187,16 @@
       }
     });
 
-    // Impostazioni vista: 2D (pitch 0) o 3D (pitch 60)
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine (Territorio 89 - Torino Borgaro)
     const confineGeoJSON = {
       "type": "FeatureCollection",
       "features": [
@@ -231,7 +275,7 @@
 
       mapInstance.fitBounds(bounds, {
         padding,
-        maxZoom: 18,
+        maxZoom: MAX_SAFE_ZOOM,
         duration: animate ? 500 : 0
       });
     }
@@ -258,14 +302,14 @@
           }
         ]
       },
-      center: [7.661751256860311, 45.09972237421942],
-      zoom: 16,
+      center: [7.6869, 45.0703],
+      zoom: 13,
+      maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
 
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false, showZoom: false }), 'top-right');
 
-    // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;
     let navMarker = null;
     let lastHeading = 0;
@@ -318,7 +362,6 @@
       }
     }
 
-    // Controllo dedicato per zoom + / - anche con Course-Up attivo
     class ZoomStepControl {
       onAdd(map) {
         this._map = map;
@@ -360,7 +403,6 @@
 
     map.addControl(new ZoomStepControl(), 'top-right');
 
-    // Controllo per passare da 2D a 3D mantenendo lo stato Course-Up
     class ViewModeControl {
       onAdd(map) {
         this._map = map;
@@ -413,7 +455,6 @@
     const viewModeCtrl = new ViewModeControl();
     map.addControl(viewModeCtrl, 'top-right');
 
-    // Controllo personalizzato per attivare/disattivare Course-Up
     class CourseUpControl {
       onAdd(map) {
         this._map = map;
@@ -470,7 +511,6 @@
     const courseUpCtrl = new CourseUpControl();
     map.addControl(courseUpCtrl, 'top-right');
 
-    // Traccia il numero di dita sullo schermo per distinguere pinch/zoom da pan manuale
     const mapContainer = map.getCanvasContainer();
     mapContainer.addEventListener('touchstart', (ev) => {
       activeTouchCount = ev.touches.length;
@@ -509,7 +549,6 @@
       }
     });
 
-    // Se l'utente sposta o ruota manualmente la mappa con un dito, mette in pausa Course-Up
     map.on('dragstart', (ev) => {
       if (isProgrammaticMove || !courseUpEnabled) return;
       if (isUserPinchingOrZooming || activeTouchCount >= 2) return;
@@ -519,7 +558,6 @@
       }
     });
 
-    // Crea il triangolino/freccia da navigatore
     const wrapperEl = document.createElement('div');
     wrapperEl.className = 'nav-marker-wrapper';
 
@@ -532,7 +570,6 @@
     `;
     wrapperEl.appendChild(arrowEl);
 
-    // Pulsante mirino GPS manuale (non sposta la mappa finché non lo premi)
     const geolocate = new maplibregl.GeolocateControl({
       positionOptions: {
         enableHighAccuracy: true,
@@ -570,7 +607,6 @@
         navMarker.setRotation(lastHeading);
       }
 
-      // Sposta la camera solo se l'utente ha attivato Course-Up e non sta facendo pinch-to-zoom con le dita
       if (courseUpEnabled && !isUserPinchingOrZooming) {
         moveCameraSafe({
           center: lastCoords,
@@ -588,7 +624,6 @@
       updateNavigationView([longitude, latitude], heading);
     });
 
-    // Tracciamento GPS in background: aggiorna la freccia senza spostare l'inquadratura iniziale
     function startBackgroundTracking() {
       if (!('geolocation' in navigator)) return;
       navigator.geolocation.watchPosition(
@@ -645,7 +680,134 @@
 
       startBackgroundTracking();
     });
+  
+
+    /* === RICERCA VIA E ITINERARIO (SENZA TASTI DOPPI) === */
+    (function() {
+      var targetMap = (typeof map !== "undefined" && map) ? map : null;
+      if (!targetMap) return;
+      var searchToggleBtn = document.getElementById("searchToggleBtn");
+      var searchPanel = document.getElementById("searchPanel");
+      var closeSearchBtn = document.getElementById("closeSearchBtn");
+      var streetInput = document.getElementById("streetInput");
+      var searchResults = document.getElementById("searchResults");
+      var routeBox = document.getElementById("routeBox");
+      var routeTargetLabel = document.getElementById("routeTargetLabel");
+      var routeInfoLabel = document.getElementById("routeInfoLabel");
+      var routeProfileSelect = document.getElementById("routeProfileSelect");
+      var calcRouteBtn = document.getElementById("calcRouteBtn");
+      var clearRouteBtn = document.getElementById("clearRouteBtn");
+      var selectedDestination = null, destMarker = null, searchDebounceTimer = null;
+      if (searchToggleBtn && searchPanel) {
+        searchToggleBtn.addEventListener("click", function() { searchToggleBtn.style.display = "none"; searchPanel.classList.add("open"); if (streetInput) streetInput.focus(); });
+      }
+      if (closeSearchBtn && searchPanel && searchToggleBtn) {
+        closeSearchBtn.addEventListener("click", function() { searchPanel.classList.remove("open"); searchToggleBtn.style.display = "flex"; if (searchResults) searchResults.innerHTML = ""; });
+      }
+      function goToCoords(lon, lat) {
+        if (typeof courseUpEnabled !== "undefined" && courseUpEnabled) {
+          courseUpEnabled = false;
+          if (typeof courseUpCtrl !== "undefined" && courseUpCtrl && typeof courseUpCtrl.updateUI === "function") courseUpCtrl.updateUI();
+        }
+        var pitchVal = (typeof getTargetPitch === "function") ? getTargetPitch() : 0;
+        if (typeof moveCameraSafe === "function") {
+          moveCameraSafe({ center: [lon, lat], zoom: Math.max(targetMap.getZoom(), 16), pitch: pitchVal, bearing: 0, duration: 500 });
+        } else {
+          targetMap.easeTo({ center: [lon, lat], zoom: Math.max(targetMap.getZoom(), 16), pitch: pitchVal, bearing: 0, duration: 500 });
+        }
+      }
+      function renderSearchResults(items) {
+        if (!searchResults) return;
+        searchResults.innerHTML = "";
+        if (!items.length) { searchResults.innerHTML = "<div class=\"search-item\" style=\"color:#64748b;\">Nessun risultato</div>"; return; }
+        items.forEach(function(item) {
+          var div = document.createElement("div"); div.className = "search-item"; div.textContent = item.display_name;
+          div.addEventListener("click", function() {
+            var lon = parseFloat(item.lon), lat = parseFloat(item.lat);
+            if (isNaN(lon) || isNaN(lat)) return;
+            selectedDestination = { coords: [lon, lat], label: item.display_name };
+            if (!destMarker && typeof maplibregl !== "undefined") {
+              var pin = document.createElement("div"); pin.className = "dest-pin";
+              destMarker = new maplibregl.Marker({ element: pin }).setLngLat([lon, lat]).addTo(targetMap);
+            } else if (destMarker) { destMarker.setLngLat([lon, lat]); }
+            goToCoords(lon, lat);
+            searchResults.innerHTML = "";
+            if (routeBox) routeBox.classList.add("visible");
+            if (routeTargetLabel) routeTargetLabel.textContent = item.display_name.split(",").slice(0, 2).join(", ");
+            if (routeInfoLabel) routeInfoLabel.textContent = "Pronto per calcolare l'itinerario dalla tua posizione.";
+          });
+          searchResults.appendChild(div);
+        });
+      }
+      function searchStreets(query) {
+        var q = (query || "").trim();
+        if (q.length < 3) { if (searchResults) searchResults.innerHTML = ""; return; }
+        var c = targetMap.getCenter(), d = 0.25;
+        var vb = (c.lng - d).toFixed(4) + "," + (c.lat + d).toFixed(4) + "," + (c.lng + d).toFixed(4) + "," + (c.lat - d).toFixed(4);
+        var url = "https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=it&viewbox=" + encodeURIComponent(vb) + "&q=" + encodeURIComponent(q + " Torino");
+        fetch(url, { headers: { Accept: "application/json" } }).then(function(r) { return r.ok ? r.json() : []; }).then(function(data) { renderSearchResults(Array.isArray(data) ? data : []); }).catch(function() {});
+      }
+      if (streetInput) {
+        streetInput.addEventListener("input", function() { clearTimeout(searchDebounceTimer); searchDebounceTimer = setTimeout(function() { searchStreets(streetInput.value); }, 350); });
+      }
+      function getCurrentPositionOnce() {
+        if (typeof lastCoords !== "undefined" && lastCoords && lastCoords.length === 2) return Promise.resolve(lastCoords);
+        return new Promise(function(resolve, reject) {
+          if (!("geolocation" in navigator)) { reject(new Error("Geolocalizzazione non disponibile")); return; }
+          navigator.geolocation.getCurrentPosition(function(pos) {
+            var c = [pos.coords.longitude, pos.coords.latitude];
+            if (typeof updateNavigationView === "function") updateNavigationView(c, pos.coords.heading);
+            resolve(c);
+          }, function(err) { reject(err); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 });
+        });
+      }
+      function clearRouteLayer() {
+        if (targetMap.getLayer("itinerario-line")) targetMap.removeLayer("itinerario-line");
+        if (targetMap.getSource("itinerario-source")) targetMap.removeSource("itinerario-source");
+      }
+      function drawRouteGeoJSON(geometry) {
+        clearRouteLayer();
+        targetMap.addSource("itinerario-source", { type: "geojson", data: { type: "Feature", properties: {}, geometry: geometry } });
+        targetMap.addLayer({ id: "itinerario-line", type: "line", source: "itinerario-source", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#ea580c", "line-width": 5, "line-opacity": 0.9 } });
+        var coords = geometry.coordinates || [];
+        if (coords.length >= 2 && typeof maplibregl !== "undefined") {
+          var bounds = new maplibregl.LngLatBounds(coords[0], coords[0]);
+          for (var i = 0; i < coords.length; i++) bounds.extend(coords[i]);
+          var maxZ = (typeof MAX_SAFE_ZOOM !== "undefined") ? MAX_SAFE_ZOOM : 18;
+          targetMap.fitBounds(bounds, { padding: { top: 80, bottom: 70, left: 60, right: 80 }, maxZoom: maxZ, duration: 500 });
+        }
+      }
+      if (calcRouteBtn) {
+        calcRouteBtn.addEventListener("click", function() {
+          if (!selectedDestination) return;
+          if (routeInfoLabel) routeInfoLabel.textContent = "Ricerca posizione GPS e calcolo percorso...";
+          getCurrentPositionOnce().then(function(origin) {
+            var profile = (routeProfileSelect && routeProfileSelect.value) || "driving";
+            var url = "https://router.project-osrm.org/route/v1/" + profile + "/" + origin[0] + "," + origin[1] + ";" + selectedDestination.coords[0] + "," + selectedDestination.coords[1] + "?overview=full&geometries=geojson";
+            return fetch(url);
+          }).then(function(r) { if (!r.ok) throw new Error("Servizio itinerario non disponibile"); return r.json(); }).then(function(data) {
+            if (!data.routes || !data.routes.length) throw new Error("Nessun percorso trovato");
+            var route = data.routes[0];
+            drawRouteGeoJSON(route.geometry);
+            var km = (route.distance / 1000).toFixed(2);
+            var min = Math.max(1, Math.round(route.duration / 60));
+            if (routeInfoLabel) routeInfoLabel.textContent = "Distanza: " + km + " km · Tempo stimato: ~" + min + " min";
+          }).catch(function(err) {
+            if (routeInfoLabel) routeInfoLabel.textContent = (err && err.message) || "Impossibile calcolare l'itinerario.";
+          });
+        });
+      }
+      if (clearRouteBtn) {
+        clearRouteBtn.addEventListener("click", function() {
+          clearRouteLayer();
+          if (destMarker) { destMarker.remove(); destMarker = null; }
+          selectedDestination = null;
+          if (routeBox) routeBox.classList.remove("visible");
+          if (routeTargetLabel) routeTargetLabel.textContent = "";
+          if (routeInfoLabel) routeInfoLabel.textContent = "";
+        });
+      }
+    })();
   </script>
 </body>
 </html>
-```[cite: 4]
