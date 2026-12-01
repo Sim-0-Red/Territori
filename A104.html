@@ -15,7 +15,22 @@
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
-    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; touch-action: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #e2e8f0;
+    }
+
+    #map {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
 
     .nav-marker-wrapper {
       width: 36px;
@@ -305,12 +320,16 @@
 
   <div id="err-box"></div>
   <script>
-    window.addEventListener('error', (ev) => {
+    function showErr(msg) {
       const box = document.getElementById('err-box');
       if (box) {
         box.style.display = 'block';
-        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+        box.textContent += (box.textContent ? '\n' : '') + msg;
       }
+    }
+
+    window.addEventListener('error', (ev) => {
+      showErr(ev.message || 'Errore');
     });
 
     // Impostazioni vista: 2D (pitch 0) o 3D (pitch 60)
@@ -1028,6 +1047,8 @@
     });
 
     map.on('load', () => {
+      map.resize();
+
       if (confineGeoJSON) {
         map.addSource('confine-source', {
           type: 'geojson',
