@@ -1,71 +1,279 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Territorio 66 - Torino Baldissera A</title>
-  <meta property="og:title" content="Territorio 66 - Torino Baldissera Nord">
-  <meta property="og:type" content="website">
-  <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
-  <link href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet">
+<!-- Tag Open Graph per anteprima link -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Territorio 66 - Torino Baldissera Nord" />
+  <meta property="og:description" content="Mappa interattiva con confini e navigatore Course-Up" />
+  <meta property="og:image" content="https://sim-0-red.github.io/Territori/anteprima.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Territorio 66 - Torino Baldissera Nord</title>
+  <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body, #map { width: 100%; height: 100dvh; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; }
-    .controls {
-      position: fixed;
-      top: 14px;
-      right: 14px;
-      z-index: 10;
+    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; touch-action: none; }
+
+    .nav-marker-wrapper {
+      width: 36px;
+      height: 36px;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
     }
-    .btn {
+
+    .nav-arrow {
+      width: 32px;
+      height: 32px;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Pulsante per attivare/disattivare Course-Up */
+    .course-up-btn {
       background: #ffffff;
-      color: #111827;
-      border: 1px solid rgba(0, 0, 0, 0.15);
-      border-radius: 8px;
-      padding: 9px 12px;
+      border: none;
+      border-radius: 4px;
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      padding: 6px 10px;
+      font-family: system-ui, -apple-system, sans-serif;
       font-size: 13px;
       font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    .btn.active {
+
+    .course-up-btn.active {
       background: #0066ff;
       color: #ffffff;
-      border-color: #0052cc;
     }
-    .nav-marker {
-      width: 0;
-      height: 0;
-      border-left: 11px solid transparent;
-      border-right: 11px solid transparent;
-      border-bottom: 26px solid #0066ff;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
-      transform-origin: center 65%;
+
+    /* Pulsante per alternare vista 2D / 3D */
+    .view-mode-btn {
+      background: #ffffff;
+      border: none;
+      border-radius: 4px;
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      padding: 6px 10px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-  
-    /* === RICERCA VIA E ITINERARIO === */
-    .search-widget { position: fixed; top: 10px; left: 10px; z-index: 20; max-width: calc(100vw - 80px); font-family: system-ui, -apple-system, sans-serif; }
-    .search-toggle-btn { width: 36px; height: 36px; border: none; border-radius: 6px; background: #ffffff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.12); cursor: pointer; font-size: 17px; display: flex; align-items: center; justify-content: center; color: #1e293b; }
-    .search-panel { display: none; background: #ffffff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); padding: 8px; width: 300px; max-width: calc(100vw - 24px); }
-    .search-panel.open { display: block; }
-    .search-bar { display: flex; gap: 6px; align-items: center; }
-    .search-input { flex: 1; min-width: 0; border: 1px solid #cbd5e1; border-radius: 5px; padding: 7px 9px; font-size: 13px; outline: none; }
-    .search-input:focus { border-color: #0066ff; }
-    .icon-btn { border: none; border-radius: 5px; background: #f1f5f9; color: #334155; cursor: pointer; padding: 6px 8px; font-size: 13px; font-weight: 600; }
-    .icon-btn:hover { background: #e2e8f0; }
-    .search-results { margin-top: 6px; max-height: 210px; overflow-y: auto; border-top: 1px solid #e2e8f0; }
-    .search-item { padding: 7px 8px; font-size: 12.5px; color: #1e293b; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
-    .search-item:hover { background: #eff6ff; }
-    .route-box { margin-top: 8px; padding-top: 8px; border-top: 1px solid #e2e8f0; display: none; font-size: 12px; color: #1e293b; }
-    .route-box.visible { display: block; }
-    .route-actions { display: flex; gap: 6px; margin-top: 6px; align-items: center; flex-wrap: wrap; }
-    .route-btn { border: none; border-radius: 5px; background: #0066ff; color: #ffffff; cursor: pointer; padding: 5px 9px; font-size: 12px; font-weight: 600; }
-    .route-btn.secondary { background: #64748b; }
-    .route-mode-select { border: 1px solid #cbd5e1; border-radius: 5px; padding: 4px 6px; font-size: 12px; background: #ffffff; }
-    .dest-pin { width: 18px; height: 18px; border-radius: 50%; background: #ea580c; border: 3px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
+
+    .view-mode-btn.is-3d {
+      background: #1e293b;
+      color: #ffffff;
+    }
+
+    /* Controlli zoom + / - compatibili con Course-Up */
+    .zoom-step-group {
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    .zoom-step-btn {
+      width: 32px;
+      height: 32px;
+      background: #ffffff;
+      border: none;
+      cursor: pointer;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      color: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-step-btn + .zoom-step-btn {
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .zoom-step-btn:active {
+      background: #e2e8f0;
+    }
+
+    /* Lente di ricerca via e pannello itinerario */
+    .search-widget {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 20;
+      max-width: calc(100vw - 80px);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .search-toggle-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 6px;
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1e293b;
+    }
+
+    .search-panel {
+      display: none;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      padding: 8px;
+      width: 300px;
+      max-width: calc(100vw - 24px);
+    }
+
+    .search-panel.open {
+      display: block;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 7px 9px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: #0066ff;
+    }
+
+    .icon-btn {
+      border: none;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: #334155;
+      cursor: pointer;
+      padding: 6px 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .icon-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .search-results {
+      margin-top: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .search-item {
+      padding: 7px 8px;
+      font-size: 12.5px;
+      color: #1e293b;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+    }
+
+    .search-item:hover {
+      background: #eff6ff;
+    }
+
+    .route-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+      display: none;
+      font-size: 12px;
+      color: #1e293b;
+    }
+
+    .route-box.visible {
+      display: block;
+    }
+
+    .route-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .route-btn {
+      border: none;
+      border-radius: 5px;
+      background: #0066ff;
+      color: #ffffff;
+      cursor: pointer;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .route-btn.secondary {
+      background: #64748b;
+    }
+
+    .route-mode-select {
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 4px 6px;
+      font-size: 12px;
+      background: #ffffff;
+    }
+
+    .dest-pin {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ea580c;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    #err-box {
+      display: none;
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 9999;
+      background: #fff3f3;
+      color: #900;
+      border: 2px solid #c00;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      max-height: 35vh;
+      overflow: auto;
+    }
   </style>
 </head>
 <body>
@@ -95,38 +303,52 @@
     </div>
   </div>
 
-  </div>
-
-  <div class="controls">
-    <button id="btn-3d" class="btn" type="button">Vista 3D</button>
-    <button id="btn-gps" class="btn" type="button">GPS / Course-Up</button>
-  </div>
-
+  <div id="err-box"></div>
   <script>
-    const CENTER = [7.682242906653878, 45.08890555570182];
+    window.addEventListener('error', (ev) => {
+      const box = document.getElementById('err-box');
+      if (box) {
+        box.style.display = 'block';
+        box.textContent += (box.textContent ? '\n' : '') + (ev.message || 'Errore');
+      }
+    });
 
-    const territorioGeoJson = {
-      type: "FeatureCollection",
-      features: [
+    // Impostazioni vista: 2D (pitch 0) o 3D (pitch 60)
+    const PITCH_2D = 0;
+    const PITCH_3D = 60;
+    const ZOOM_STEP = 0.8;
+    const MAX_SAFE_ZOOM = 18;
+    let is3DMode = false;
+
+    function getTargetPitch() {
+      return is3DMode ? PITCH_3D : PITCH_2D;
+    }
+
+    // Dati GeoJSON del confine - Territorio 66 (solo LineString, senza riempimento interno)
+    const confineGeoJSON = {
+      "type": "FeatureCollection",
+      "features": [
         {
-          type: "Feature",
-          id: "8I4oX",
-          properties: { name: "Territorio 66 - Segmento 1" },
-          geometry: {
-            type: "LineString",
-            coordinates: [
+          "type": "Feature",
+          "properties": {
+            "id": "8I4oX"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
               [7.679095, 45.090035],
               [7.678451, 45.089982]
             ]
           }
         },
         {
-          type: "Feature",
-          id: "Y2NTY",
-          properties: { name: "Territorio 66 - Segmento 2" },
-          geometry: {
-            type: "LineString",
-            coordinates: [
+          "type": "Feature",
+          "properties": {
+            "id": "Y2NTY"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
               [7.679132, 45.090028],
               [7.68246, 45.089565],
               [7.683533, 45.089422],
@@ -143,247 +365,676 @@
       ]
     };
 
+    function extractCoords(geojson) {
+      const coords = [];
+      function walk(node) {
+        if (!node) return;
+        if (Array.isArray(node)) {
+          if (node.length >= 2 && typeof node[0] === 'number' && typeof node[1] === 'number') {
+            coords.push([node[0], node[1]]);
+          } else {
+            for (const item of node) walk(item);
+          }
+        } else if (typeof node === 'object') {
+          if (node.type === 'FeatureCollection' && Array.isArray(node.features)) {
+            node.features.forEach(walk);
+          } else if (node.type === 'Feature') {
+            walk(node.geometry);
+          } else if (node.coordinates) {
+            walk(node.coordinates);
+          }
+        }
+      }
+      walk(geojson);
+      return coords;
+    }
+
+    function fitBoundsToGeoJSON(mapInstance, geojson, animate = false) {
+      const points = extractCoords(geojson);
+      if (!points.length) return;
+
+      const bounds = new maplibregl.LngLatBounds(points[0], points[0]);
+      for (const pt of points) {
+        bounds.extend(pt);
+      }
+
+      const isMobile = window.innerWidth < 768;
+      const padding = isMobile
+        ? { top: 65, bottom: 55, left: 35, right: 35 }
+        : { top: 75, bottom: 65, left: 75, right: 95 };
+
+      mapInstance.fitBounds(bounds, {
+        padding,
+        maxZoom: MAX_SAFE_ZOOM,
+        duration: animate ? 500 : 0
+      });
+    }
+
     const map = new maplibregl.Map({
-      container: "map",
+      container: 'map',
       style: {
         version: 8,
         sources: {
-          esri: {
-            type: "raster",
+          esriStreet: {
+            type: 'raster',
             tiles: [
-              "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+              'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
             ],
             tileSize: 256,
-            attribution: "Tiles &copy; Esri"
+            attribution: '© Esri, OpenStreetMap contributors'
           }
         },
         layers: [
           {
-            id: "esri-world-street",
-            type: "raster",
-            source: "esri"
+            id: 'esri-street-layer',
+            type: 'raster',
+            source: 'esriStreet'
           }
         ]
       },
-      center: CENTER,
-      zoom: 16.5,
-      pitch: 0,
-      bearing: 0
+      center: [7.681497853900865, 45.08841065406343],
+      zoom: 17,
+      maxZoom: MAX_SAFE_ZOOM,
+      pitch: PITCH_2D
     });
 
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false, showZoom: true }), "bottom-right");
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false, showZoom: false }), 'top-right');
 
-    map.on("load", () => {
-      map.addSource("territorio-66", {
-        type: "geojson",
-        data: territorioGeoJson
+    // Stato Course-Up e gestione interazioni touch/camera
+    let courseUpEnabled = false;
+    let navMarker = null;
+    let lastHeading = 0;
+    let lastCoords = null;
+    let isProgrammaticMove = false;
+    let moveResetTimer = null;
+    let isUserPinchingOrZooming = false;
+    let activeTouchCount = 0;
+
+    function moveCameraSafe(options) {
+      if (isUserPinchingOrZooming) return;
+      isProgrammaticMove = true;
+      if (moveResetTimer) clearTimeout(moveResetTimer);
+      map.easeTo(options);
+      map.once('moveend', () => {
+        moveResetTimer = setTimeout(() => {
+          isProgrammaticMove = false;
+        }, 60);
       });
-
-      map.addLayer({
-        id: "territorio-66-line",
-        type: "line",
-        source: "territorio-66",
-        paint: {
-          "line-color": "#0066ff",
-          "line-width": 5,
-          "line-opacity": 1
-        }
-      });
-    });
-
-    const btn3d = document.getElementById("btn-3d");
-    let is3d = false;
-    btn3d.addEventListener("click", () => {
-      is3d = !is3d;
-      btn3d.classList.toggle("active", is3d);
-      btn3d.textContent = is3d ? "Vista 2D" : "Vista 3D";
-      map.easeTo({ pitch: is3d ? 60 : 0, duration: 400 });
-    });
-
-    const btnGps = document.getElementById("btn-gps");
-    let watchId = null;
-    let marker = null;
-
-    function createArrowMarker() {
-      const el = document.createElement("div");
-      el.className = "nav-marker";
-      return new maplibregl.Marker({ element: el });
     }
 
-    function stopGps() {
-      if (watchId !== null && navigator.geolocation) {
-        navigator.geolocation.clearWatch(watchId);
-        watchId = null;
+    function stepZoom(delta) {
+      const currentZoom = map.getZoom();
+      const minZoom = map.getMinZoom();
+      const maxZoom = map.getMaxZoom();
+      const nextZoom = Math.min(maxZoom, Math.max(minZoom, currentZoom + delta));
+
+      const cameraOptions = {
+        zoom: nextZoom,
+        pitch: getTargetPitch(),
+        duration: 220
+      };
+
+      if (courseUpEnabled) {
+        cameraOptions.center = lastCoords || map.getCenter();
+        cameraOptions.bearing = lastHeading;
       }
-      btnGps.classList.remove("active");
-      btnGps.textContent = "GPS / Course-Up";
-      map.easeTo({ bearing: 0, duration: 300 });
+
+      moveCameraSafe(cameraOptions);
     }
 
-    btnGps.addEventListener("click", () => {
-      if (watchId !== null) {
-        stopGps();
-        return;
+    async function requestCompassPermissionIfNeeded() {
+      if (
+        typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function'
+      ) {
+        try {
+          await DeviceOrientationEvent.requestPermission();
+        } catch (_) {}
       }
-      if (!navigator.geolocation) {
-        alert("Geolocalizzazione non supportata su questo dispositivo.");
-        return;
+    }
+
+    // Controllo dedicato per zoom + / - anche con Course-Up attivo
+    class ZoomStepControl {
+      onAdd(map) {
+        this._map = map;
+        this._container = document.createElement('div');
+        this._container.className = 'maplibregl-ctrl zoom-step-group';
+
+        const plusBtn = document.createElement('button');
+        plusBtn.type = 'button';
+        plusBtn.className = 'zoom-step-btn';
+        plusBtn.textContent = '+';
+        plusBtn.title = 'Zoom avanti';
+        plusBtn.setAttribute('aria-label', 'Zoom avanti');
+        plusBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          stepZoom(ZOOM_STEP);
+        });
+
+        const minusBtn = document.createElement('button');
+        minusBtn.type = 'button';
+        minusBtn.className = 'zoom-step-btn';
+        minusBtn.textContent = '−';
+        minusBtn.title = 'Zoom indietro';
+        minusBtn.setAttribute('aria-label', 'Zoom indietro');
+        minusBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          stepZoom(-ZOOM_STEP);
+        });
+
+        this._container.appendChild(plusBtn);
+        this._container.appendChild(minusBtn);
+        return this._container;
       }
 
-      btnGps.classList.add("active");
-      btnGps.textContent = "GPS Attivo";
+      onRemove() {
+        this._container.parentNode.removeChild(this._container);
+        this._map = undefined;
+      }
+    }
 
-      if (!marker) {
-        marker = createArrowMarker();
+    map.addControl(new ZoomStepControl(), 'top-right');
+
+    // Controllo per passare da 2D a 3D mantenendo lo stato Course-Up
+    class ViewModeControl {
+      onAdd(map) {
+        this._map = map;
+        this._container = document.createElement('div');
+        this._container.className = 'maplibregl-ctrl';
+
+        this._btn = document.createElement('button');
+        this._btn.type = 'button';
+        this._btn.className = 'view-mode-btn';
+        this._btn.textContent = '2D';
+        this._btn.title = 'Passa tra vista 2D e vista 3D';
+
+        this._btn.addEventListener('click', () => {
+          is3DMode = !is3DMode;
+          this.updateUI();
+
+          const cameraOptions = {
+            pitch: getTargetPitch(),
+            duration: 450
+          };
+
+          if (courseUpEnabled && lastCoords) {
+            cameraOptions.center = lastCoords;
+            cameraOptions.bearing = lastHeading;
+          }
+
+          moveCameraSafe(cameraOptions);
+        });
+
+        this._container.appendChild(this._btn);
+        return this._container;
       }
 
-      watchId = navigator.geolocation.watchPosition(
-        (pos) => {
-          const { latitude, longitude, heading } = pos.coords;
-          const coords = [longitude, latitude];
-          marker.setLngLat(coords).addTo(map);
-          const course = typeof heading === "number" && !Number.isNaN(heading) ? heading : map.getBearing();
-          map.easeTo({
-            center: coords,
-            bearing: course,
-            duration: 300
-          });
-        },
-        (err) => {
-          console.warn("Errore GPS:", err.message);
-          stopGps();
-        },
-        { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
-      );
-    });
-  
-
-    /* === RICERCA VIA E ITINERARIO (SENZA TASTI DOPPI) === */
-    (function() {
-      var targetMap = (typeof map !== "undefined" && map) ? map : null;
-      if (!targetMap) return;
-      var searchToggleBtn = document.getElementById("searchToggleBtn");
-      var searchPanel = document.getElementById("searchPanel");
-      var closeSearchBtn = document.getElementById("closeSearchBtn");
-      var streetInput = document.getElementById("streetInput");
-      var searchResults = document.getElementById("searchResults");
-      var routeBox = document.getElementById("routeBox");
-      var routeTargetLabel = document.getElementById("routeTargetLabel");
-      var routeInfoLabel = document.getElementById("routeInfoLabel");
-      var routeProfileSelect = document.getElementById("routeProfileSelect");
-      var calcRouteBtn = document.getElementById("calcRouteBtn");
-      var clearRouteBtn = document.getElementById("clearRouteBtn");
-      var selectedDestination = null, destMarker = null, searchDebounceTimer = null;
-      if (searchToggleBtn && searchPanel) {
-        searchToggleBtn.addEventListener("click", function() { searchToggleBtn.style.display = "none"; searchPanel.classList.add("open"); if (streetInput) streetInput.focus(); });
-      }
-      if (closeSearchBtn && searchPanel && searchToggleBtn) {
-        closeSearchBtn.addEventListener("click", function() { searchPanel.classList.remove("open"); searchToggleBtn.style.display = "flex"; if (searchResults) searchResults.innerHTML = ""; });
-      }
-      function goToCoords(lon, lat) {
-        if (typeof courseUpEnabled !== "undefined" && courseUpEnabled) {
-          courseUpEnabled = false;
-          if (typeof courseUpCtrl !== "undefined" && courseUpCtrl && typeof courseUpCtrl.updateUI === "function") courseUpCtrl.updateUI();
-        }
-        var pitchVal = (typeof getTargetPitch === "function") ? getTargetPitch() : 0;
-        if (typeof moveCameraSafe === "function") {
-          moveCameraSafe({ center: [lon, lat], zoom: Math.max(targetMap.getZoom(), 16), pitch: pitchVal, bearing: 0, duration: 500 });
+      updateUI() {
+        if (is3DMode) {
+          this._btn.textContent = '3D';
+          this._btn.classList.add('is-3d');
         } else {
-          targetMap.easeTo({ center: [lon, lat], zoom: Math.max(targetMap.getZoom(), 16), pitch: pitchVal, bearing: 0, duration: 500 });
+          this._btn.textContent = '2D';
+          this._btn.classList.remove('is-3d');
         }
       }
-      function renderSearchResults(items) {
-        if (!searchResults) return;
-        searchResults.innerHTML = "";
-        if (!items.length) { searchResults.innerHTML = "<div class=\"search-item\" style=\"color:#64748b;\">Nessun risultato</div>"; return; }
-        items.forEach(function(item) {
-          var div = document.createElement("div"); div.className = "search-item"; div.textContent = item.display_name;
-          div.addEventListener("click", function() {
-            var lon = parseFloat(item.lon), lat = parseFloat(item.lat);
-            if (isNaN(lon) || isNaN(lat)) return;
-            selectedDestination = { coords: [lon, lat], label: item.display_name };
-            if (!destMarker && typeof maplibregl !== "undefined") {
-              var pin = document.createElement("div"); pin.className = "dest-pin";
-              destMarker = new maplibregl.Marker({ element: pin }).setLngLat([lon, lat]).addTo(targetMap);
-            } else if (destMarker) { destMarker.setLngLat([lon, lat]); }
-            goToCoords(lon, lat);
-            searchResults.innerHTML = "";
-            if (routeBox) routeBox.classList.add("visible");
-            if (routeTargetLabel) routeTargetLabel.textContent = item.display_name.split(",").slice(0, 2).join(", ");
-            if (routeInfoLabel) routeInfoLabel.textContent = "Pronto per calcolare l'itinerario dalla tua posizione.";
-          });
-          searchResults.appendChild(div);
+
+      onRemove() {
+        this._container.parentNode.removeChild(this._container);
+        this._map = undefined;
+      }
+    }
+
+    const viewModeCtrl = new ViewModeControl();
+    map.addControl(viewModeCtrl, 'top-right');
+
+    // Controllo personalizzato per attivare/disattivare Course-Up
+    class CourseUpControl {
+      onAdd(map) {
+        this._map = map;
+        this._container = document.createElement('div');
+        this._container.className = 'maplibregl-ctrl';
+
+        this._btn = document.createElement('button');
+        this._btn.type = 'button';
+        this._btn.className = 'course-up-btn';
+        this._btn.innerHTML = '🧭 Course-Up';
+        this._btn.title = 'Attiva/Disattiva rotazione automatica mappa';
+
+        this._btn.addEventListener('click', async () => {
+          courseUpEnabled = !courseUpEnabled;
+          this.updateUI();
+
+          if (courseUpEnabled) {
+            await requestCompassPermissionIfNeeded();
+            if (lastCoords) {
+              moveCameraSafe({
+                center: lastCoords,
+                bearing: lastHeading,
+                pitch: getTargetPitch(),
+                duration: 450
+              });
+            }
+          } else {
+            moveCameraSafe({
+              bearing: 0,
+              pitch: getTargetPitch(),
+              duration: 450
+            });
+          }
+        });
+
+        this._container.appendChild(this._btn);
+        return this._container;
+      }
+
+      updateUI() {
+        if (courseUpEnabled) {
+          this._btn.classList.add('active');
+        } else {
+          this._btn.classList.remove('active');
+        }
+      }
+
+      onRemove() {
+        this._container.parentNode.removeChild(this._container);
+        this._map = undefined;
+      }
+    }
+
+    const courseUpCtrl = new CourseUpControl();
+    map.addControl(courseUpCtrl, 'top-right');
+
+    // Traccia il numero di dita sullo schermo per distinguere pinch/zoom da pan manuale
+    const mapContainer = map.getCanvasContainer();
+    mapContainer.addEventListener('touchstart', (ev) => {
+      activeTouchCount = ev.touches.length;
+      if (activeTouchCount >= 2) {
+        isUserPinchingOrZooming = true;
+      }
+    }, { passive: true });
+
+    mapContainer.addEventListener('touchmove', (ev) => {
+      activeTouchCount = ev.touches.length;
+      if (activeTouchCount >= 2) {
+        isUserPinchingOrZooming = true;
+      }
+    }, { passive: true });
+
+    mapContainer.addEventListener('touchend', (ev) => {
+      activeTouchCount = ev.touches.length;
+      if (activeTouchCount < 2) {
+        setTimeout(() => {
+          isUserPinchingOrZooming = false;
+        }, 120);
+      }
+    }, { passive: true });
+
+    map.on('zoomstart', (ev) => {
+      if (!isProgrammaticMove && ev && ev.originalEvent) {
+        isUserPinchingOrZooming = true;
+      }
+    });
+
+    map.on('zoomend', () => {
+      if (activeTouchCount < 2) {
+        setTimeout(() => {
+          isUserPinchingOrZooming = false;
+        }, 120);
+      }
+    });
+
+    // Se l'utente sposta o ruota manualmente la mappa con un dito, mette in pausa Course-Up
+    map.on('dragstart', (ev) => {
+      if (isProgrammaticMove || !courseUpEnabled) return;
+      if (isUserPinchingOrZooming || activeTouchCount >= 2) return;
+      if (ev && ev.originalEvent) {
+        courseUpEnabled = false;
+        courseUpCtrl.updateUI();
+      }
+    });
+
+    // Crea il triangolino/freccia da navigatore
+    const wrapperEl = document.createElement('div');
+    wrapperEl.className = 'nav-marker-wrapper';
+
+    const arrowEl = document.createElement('div');
+    arrowEl.className = 'nav-arrow';
+    arrowEl.innerHTML = `
+      <svg viewBox="0 0 32 32" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="16,3 27,27 16,21 5,27" fill="#0066ff" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+      </svg>
+    `;
+    wrapperEl.appendChild(arrowEl);
+
+    // Pulsante mirino GPS manuale (non sposta la mappa finché non lo premi)
+    const geolocate = new maplibregl.GeolocateControl({
+      positionOptions: {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 5000
+      },
+      trackUserLocation: false,
+      showUserLocation: false,
+      showAccuracyCircle: false
+    });
+    map.addControl(geolocate, 'top-right');
+
+    function updateNavigationView(coords, heading) {
+      if (!Array.isArray(coords) || coords.length !== 2) return;
+      const [lon, lat] = coords;
+      if (typeof lon !== 'number' || typeof lat !== 'number' || Number.isNaN(lon) || Number.isNaN(lat)) return;
+
+      lastCoords = [lon, lat];
+
+      if (typeof heading === 'number' && !Number.isNaN(heading)) {
+        lastHeading = ((heading % 360) + 360) % 360;
+      }
+
+      if (!navMarker) {
+        navMarker = new maplibregl.Marker({
+          element: wrapperEl,
+          rotationAlignment: 'map',
+          pitchAlignment: 'map'
+        })
+          .setLngLat(lastCoords)
+          .setRotation(lastHeading)
+          .addTo(map);
+      } else {
+        navMarker.setLngLat(lastCoords);
+        navMarker.setRotation(lastHeading);
+      }
+
+      // Sposta la camera solo se l'utente ha attivato Course-Up e non sta facendo pinch-to-zoom con le dita
+      if (courseUpEnabled && !isUserPinchingOrZooming) {
+        moveCameraSafe({
+          center: lastCoords,
+          bearing: lastHeading,
+          zoom: map.getZoom(),
+          pitch: getTargetPitch(),
+          duration: 300,
+          easing: (t) => t
         });
       }
-      function searchStreets(query) {
-        var q = (query || "").trim();
-        if (q.length < 3) { if (searchResults) searchResults.innerHTML = ""; return; }
-        var c = targetMap.getCenter(), d = 0.25;
-        var vb = (c.lng - d).toFixed(4) + "," + (c.lat + d).toFixed(4) + "," + (c.lng + d).toFixed(4) + "," + (c.lat - d).toFixed(4);
-        var url = "https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=it&viewbox=" + encodeURIComponent(vb) + "&q=" + encodeURIComponent(q + " Torino");
-        fetch(url, { headers: { Accept: "application/json" } }).then(function(r) { return r.ok ? r.json() : []; }).then(function(data) { renderSearchResults(Array.isArray(data) ? data : []); }).catch(function() {});
+    }
+
+    geolocate.on('geolocate', (e) => {
+      const { longitude, latitude, heading } = e.coords;
+      updateNavigationView([longitude, latitude], heading);
+    });
+
+    // Tracciamento GPS in background: aggiorna la freccia senza spostare l'inquadratura iniziale
+    function startBackgroundTracking() {
+      if (!('geolocation' in navigator)) return;
+      navigator.geolocation.watchPosition(
+        (pos) => {
+          const { longitude, latitude, heading } = pos.coords;
+          updateNavigationView([longitude, latitude], heading);
+        },
+        () => {},
+        {
+          enableHighAccuracy: true,
+          maximumAge: 5000,
+          timeout: 10000
+        }
+      );
+    }
+
+    window.addEventListener('deviceorientationabsolute', (e) => {
+      if (typeof e.alpha === 'number' && !Number.isNaN(e.alpha) && lastCoords && courseUpEnabled) {
+        const compassHeading = (360 - e.alpha) % 360;
+        updateNavigationView(lastCoords, compassHeading);
       }
-      if (streetInput) {
-        streetInput.addEventListener("input", function() { clearTimeout(searchDebounceTimer); searchDebounceTimer = setTimeout(function() { searchStreets(streetInput.value); }, 350); });
+    });
+
+    window.addEventListener('deviceorientation', (e) => {
+      if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading) && lastCoords && courseUpEnabled) {
+        updateNavigationView(lastCoords, e.webkitCompassHeading);
       }
-      function getCurrentPositionOnce() {
-        if (typeof lastCoords !== "undefined" && lastCoords && lastCoords.length === 2) return Promise.resolve(lastCoords);
-        return new Promise(function(resolve, reject) {
-          if (!("geolocation" in navigator)) { reject(new Error("Geolocalizzazione non disponibile")); return; }
-          navigator.geolocation.getCurrentPosition(function(pos) {
-            var c = [pos.coords.longitude, pos.coords.latitude];
-            if (typeof updateNavigationView === "function") updateNavigationView(c, pos.coords.heading);
+    });
+
+    // Ricerca via (Nominatim) + calcolo itinerario da posizione attuale (OSRM)
+    const searchToggleBtn = document.getElementById('searchToggleBtn');
+    const searchPanel = document.getElementById('searchPanel');
+    const closeSearchBtn = document.getElementById('closeSearchBtn');
+    const streetInput = document.getElementById('streetInput');
+    const searchResults = document.getElementById('searchResults');
+    const routeBox = document.getElementById('routeBox');
+    const routeTargetLabel = document.getElementById('routeTargetLabel');
+    const routeInfoLabel = document.getElementById('routeInfoLabel');
+    const routeProfileSelect = document.getElementById('routeProfileSelect');
+    const calcRouteBtn = document.getElementById('calcRouteBtn');
+    const clearRouteBtn = document.getElementById('clearRouteBtn');
+
+    let selectedDestination = null;
+    let destMarker = null;
+    let searchDebounceTimer = null;
+
+    searchToggleBtn.addEventListener('click', () => {
+      searchToggleBtn.style.display = 'none';
+      searchPanel.classList.add('open');
+      streetInput.focus();
+    });
+
+    closeSearchBtn.addEventListener('click', () => {
+      searchPanel.classList.remove('open');
+      searchToggleBtn.style.display = 'flex';
+      searchResults.innerHTML = '';
+    });
+
+    async function searchStreets(query) {
+      const q = query.trim();
+      if (q.length < 3) {
+        searchResults.innerHTML = '';
+        return;
+      }
+
+      const c = map.getCenter();
+      const delta = 0.25;
+      const viewbox = `${(c.lng - delta).toFixed(4)},${(c.lat + delta).toFixed(4)},${(c.lng + delta).toFixed(4)},${(c.lat - delta).toFixed(4)}`;
+      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=it&viewbox=${encodeURIComponent(viewbox)}&q=${encodeURIComponent(q + ' Torino')}`;
+
+      try {
+        const res = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!res.ok) return;
+        const data = await res.json();
+        renderSearchResults(Array.isArray(data) ? data : []);
+      } catch (_) {}
+    }
+
+    function renderSearchResults(items) {
+      searchResults.innerHTML = '';
+      if (!items.length) {
+        searchResults.innerHTML = '<div class="search-item" style="color:#64748b;">Nessun risultato</div>';
+        return;
+      }
+
+      items.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'search-item';
+        div.textContent = item.display_name;
+        div.addEventListener('click', () => {
+          const lon = parseFloat(item.lon);
+          const lat = parseFloat(item.lat);
+          if (Number.isNaN(lon) || Number.isNaN(lat)) return;
+
+          selectedDestination = {
+            coords: [lon, lat],
+            label: item.display_name
+          };
+
+          if (courseUpEnabled) {
+            courseUpEnabled = false;
+            courseUpCtrl.updateUI();
+          }
+
+          if (!destMarker) {
+            const el = document.createElement('div');
+            el.className = 'dest-pin';
+            destMarker = new maplibregl.Marker({ element: el })
+              .setLngLat([lon, lat])
+              .addTo(map);
+          } else {
+            destMarker.setLngLat([lon, lat]);
+          }
+
+          moveCameraSafe({
+            center: [lon, lat],
+            zoom: Math.max(map.getZoom(), 16),
+            pitch: getTargetPitch(),
+            bearing: 0,
+            duration: 500
+          });
+
+          searchResults.innerHTML = '';
+          routeBox.classList.add('visible');
+          routeTargetLabel.textContent = item.display_name.split(',').slice(0, 2).join(', ');
+          routeInfoLabel.textContent = 'Pronto per calcolare l\'itinerario dalla tua posizione.';
+        });
+        searchResults.appendChild(div);
+      });
+    }
+
+    streetInput.addEventListener('input', () => {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        searchStreets(streetInput.value);
+      }, 350);
+    });
+
+    function getCurrentPositionOnce() {
+      if (lastCoords) return Promise.resolve(lastCoords);
+      return new Promise((resolve, reject) => {
+        if (!('geolocation' in navigator)) {
+          reject(new Error('Geolocalizzazione non disponibile'));
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const c = [pos.coords.longitude, pos.coords.latitude];
+            updateNavigationView(c, pos.coords.heading);
             resolve(c);
-          }, function(err) { reject(err); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 });
-        });
-      }
-      function clearRouteLayer() {
-        if (targetMap.getLayer("itinerario-line")) targetMap.removeLayer("itinerario-line");
-        if (targetMap.getSource("itinerario-source")) targetMap.removeSource("itinerario-source");
-      }
-      function drawRouteGeoJSON(geometry) {
-        clearRouteLayer();
-        targetMap.addSource("itinerario-source", { type: "geojson", data: { type: "Feature", properties: {}, geometry: geometry } });
-        targetMap.addLayer({ id: "itinerario-line", type: "line", source: "itinerario-source", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#ea580c", "line-width": 5, "line-opacity": 0.9 } });
-        var coords = geometry.coordinates || [];
-        if (coords.length >= 2 && typeof maplibregl !== "undefined") {
-          var bounds = new maplibregl.LngLatBounds(coords[0], coords[0]);
-          for (var i = 0; i < coords.length; i++) bounds.extend(coords[i]);
-          var maxZ = (typeof MAX_SAFE_ZOOM !== "undefined") ? MAX_SAFE_ZOOM : 18;
-          targetMap.fitBounds(bounds, { padding: { top: 80, bottom: 70, left: 60, right: 80 }, maxZoom: maxZ, duration: 500 });
+          },
+          (err) => reject(err),
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+        );
+      });
+    }
+
+    function clearRouteLayer() {
+      if (map.getLayer('itinerario-line')) map.removeLayer('itinerario-line');
+      if (map.getSource('itinerario-source')) map.removeSource('itinerario-source');
+    }
+
+    function drawRouteGeoJSON(geometry) {
+      clearRouteLayer();
+      const geojson = {
+        type: 'Feature',
+        properties: {},
+        geometry
+      };
+      map.addSource('itinerario-source', {
+        type: 'geojson',
+        data: geojson
+      });
+      map.addLayer({
+        id: 'itinerario-line',
+        type: 'line',
+        source: 'itinerario-source',
+        layout: {
+          'line-join': 'round',
+          'line-cap': 'round'
+        },
+        paint: {
+          'line-color': '#ea580c',
+          'line-width': 5,
+          'line-opacity': 0.9
         }
-      }
-      if (calcRouteBtn) {
-        calcRouteBtn.addEventListener("click", function() {
-          if (!selectedDestination) return;
-          if (routeInfoLabel) routeInfoLabel.textContent = "Ricerca posizione GPS e calcolo percorso...";
-          getCurrentPositionOnce().then(function(origin) {
-            var profile = (routeProfileSelect && routeProfileSelect.value) || "driving";
-            var url = "https://router.project-osrm.org/route/v1/" + profile + "/" + origin[0] + "," + origin[1] + ";" + selectedDestination.coords[0] + "," + selectedDestination.coords[1] + "?overview=full&geometries=geojson";
-            return fetch(url);
-          }).then(function(r) { if (!r.ok) throw new Error("Servizio itinerario non disponibile"); return r.json(); }).then(function(data) {
-            if (!data.routes || !data.routes.length) throw new Error("Nessun percorso trovato");
-            var route = data.routes[0];
-            drawRouteGeoJSON(route.geometry);
-            var km = (route.distance / 1000).toFixed(2);
-            var min = Math.max(1, Math.round(route.duration / 60));
-            if (routeInfoLabel) routeInfoLabel.textContent = "Distanza: " + km + " km · Tempo stimato: ~" + min + " min";
-          }).catch(function(err) {
-            if (routeInfoLabel) routeInfoLabel.textContent = (err && err.message) || "Impossibile calcolare l'itinerario.";
-          });
+      });
+
+      const coords = geometry.coordinates || [];
+      if (coords.length >= 2) {
+        const bounds = new maplibregl.LngLatBounds(coords[0], coords[0]);
+        for (const pt of coords) bounds.extend(pt);
+        map.fitBounds(bounds, {
+          padding: { top: 80, bottom: 70, left: 60, right: 80 },
+          maxZoom: MAX_SAFE_ZOOM,
+          duration: 500
         });
       }
-      if (clearRouteBtn) {
-        clearRouteBtn.addEventListener("click", function() {
-          clearRouteLayer();
-          if (destMarker) { destMarker.remove(); destMarker = null; }
-          selectedDestination = null;
-          if (routeBox) routeBox.classList.remove("visible");
-          if (routeTargetLabel) routeTargetLabel.textContent = "";
-          if (routeInfoLabel) routeInfoLabel.textContent = "";
-        });
+    }
+
+    async function calculateRouteToDestination() {
+      if (!selectedDestination) return;
+      routeInfoLabel.textContent = 'Ricerca posizione GPS e calcolo percorso...';
+
+      try {
+        const origin = await getCurrentPositionOnce();
+        const [lon1, lat1] = origin;
+        const [lon2, lat2] = selectedDestination.coords;
+        const profile = routeProfileSelect.value || 'driving';
+
+        const url = `https://router.project-osrm.org/route/v1/${profile}/${lon1},${lat1};${lon2},${lat2}?overview=full&geometries=geojson`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Servizio itinerario non disponibile');
+        const data = await res.json();
+
+        if (!data.routes || !data.routes.length) {
+          throw new Error('Nessun percorso trovato');
+        }
+
+        const route = data.routes[0];
+        drawRouteGeoJSON(route.geometry);
+
+        const km = (route.distance / 1000).toFixed(2);
+        const min = Math.max(1, Math.round(route.duration / 60));
+        routeInfoLabel.textContent = `Distanza: ${km} km · Tempo stimato: ~${min} min`;
+      } catch (err) {
+        routeInfoLabel.textContent = err.message || 'Impossibile calcolare l\'itinerario.';
       }
-    })();
+    }
+
+    calcRouteBtn.addEventListener('click', calculateRouteToDestination);
+
+    clearRouteBtn.addEventListener('click', () => {
+      clearRouteLayer();
+      if (destMarker) {
+        destMarker.remove();
+        destMarker = null;
+      }
+      selectedDestination = null;
+      routeBox.classList.remove('visible');
+      routeTargetLabel.textContent = '';
+      routeInfoLabel.textContent = '';
+    });
+
+    map.on('load', () => {
+      if (confineGeoJSON) {
+        map.addSource('confine-source', {
+          type: 'geojson',
+          data: confineGeoJSON
+        });
+
+        map.addLayer({
+          id: 'confine-line',
+          type: 'line',
+          source: 'confine-source',
+          layout: {
+            'line-join': 'round',
+            'line-cap': 'round'
+          },
+          paint: {
+            'line-color': '#0066ff',
+            'line-width': 5,
+            'line-opacity': 1
+          }
+        });
+
+        fitBoundsToGeoJSON(map, confineGeoJSON, false);
+      }
+
+      startBackgroundTracking();
+    });
   </script>
 </body>
 </html>
