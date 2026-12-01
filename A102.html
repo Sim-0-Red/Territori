@@ -378,7 +378,7 @@
           "properties": {}
         }
       ]
-    };
+    };[cite: 2]
 
     function extractCoords(geojson) {
       const coords = [];
@@ -405,24 +405,26 @@
     }
 
     function fitBoundsToGeoJSON(mapInstance, geojson, animate = false) {
-      const points = extractCoords(geojson);
-      if (!points.length) return;
+      try {
+        const points = extractCoords(geojson);
+        if (!points.length) return;
 
-      const bounds = new maplibregl.LngLatBounds(points[0], points[0]);
-      for (const pt of points) {
-        bounds.extend(pt);
-      }
+        const bounds = new maplibregl.LngLatBounds(points[0], points[0]);
+        for (const pt of points) {
+          bounds.extend(pt);
+        }
 
-      const isMobile = window.innerWidth < 768;
-      const padding = isMobile
-        ? { top: 65, bottom: 55, left: 35, right: 35 }
-        : { top: 75, bottom: 65, left: 75, right: 95 };
+        const isMobile = window.innerWidth < 768;
+        const padding = isMobile
+          ? { top: 65, bottom: 55, left: 35, right: 35 }
+          : { top: 75, bottom: 65, left: 75, right: 95 };
 
-      mapInstance.fitBounds(bounds, {
-        padding,
-        maxZoom: MAX_SAFE_ZOOM,
-        duration: animate ? 500 : 0
-      });
+        mapInstance.fitBounds(bounds, {
+          padding,
+          maxZoom: MAX_SAFE_ZOOM,
+          duration: animate ? 500 : 0
+        });
+      } catch (_) {}
     }
 
     const map = new maplibregl.Map({
@@ -451,7 +453,7 @@
       zoom: 16,
       maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
-    });
+    });[cite: 2]
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false, showZoom: false }), 'top-right');
 
