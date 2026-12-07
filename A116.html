@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <!-- Tag Open Graph per anteprima link -->
+<!-- Tag Open Graph per anteprima link -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Territorio 116 - Verolengo Ovest" />
   <meta property="og:description" content="Mappa interattiva con confini e navigatore Course-Up" />
@@ -15,13 +15,7 @@
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
-    html, body, #map {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-    }
+    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; touch-action: none; }
 
     .nav-marker-wrapper {
       width: 36px;
@@ -330,27 +324,30 @@
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // Dati GeoJSON del confine - Territorio 116 - Verolengo Ovest
+    // Dati GeoJSON del confine (Territorio 116 - Verolengo Ovest)
     const confineGeoJSON = {
       "type": "FeatureCollection",
       "features": [
         {
           "type": "Feature",
-          "id": "rBsPJ",
-          "properties": {
-            "name": "Territorio 116 - Verolengo Ovest"
-          },
           "geometry": {
             "type": "LineString",
             "coordinates": [
-              [7.666258, 45.095368],
-              [7.667062, 45.098125],
-              [7.66313, 45.099412],
-              [7.662991, 45.095694],
-              [7.663339, 45.095402],
-              [7.666209, 45.095365]
+              [7.667105, 45.09811],
+              [7.666311, 45.095377],
+              [7.671397, 45.095286],
+              [7.671676, 45.0963],
+              [7.671086, 45.096853],
+              [7.66717, 45.098095]
             ]
-          }
+          },
+          "properties": {
+            "_umap_options": {
+              "opacity": 1,
+              "weight": 6
+            }
+          },
+          "id": "qoyU5"
         }
       ]
     };
@@ -422,7 +419,7 @@
           }
         ]
       },
-      center: [7.664626836776733, 45.0974312818943],
+      center: [7.668778896331788, 45.09668185791546],
       zoom: 17,
       maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
@@ -432,24 +429,23 @@
 
     // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;
-    let compassPermissionGranted = false;
     let navMarker = null;
     let lastHeading = 0;
     let lastCoords = null;
-    let programmaticMoveId = 0;
     let isProgrammaticMove = false;
+    let moveResetTimer = null;
     let isUserPinchingOrZooming = false;
     let activeTouchCount = 0;
 
     function moveCameraSafe(options) {
       if (isUserPinchingOrZooming) return;
-      const moveId = ++programmaticMoveId;
       isProgrammaticMove = true;
+      if (moveResetTimer) clearTimeout(moveResetTimer);
       map.easeTo(options);
       map.once('moveend', () => {
-        if (moveId === programmaticMoveId) {
+        moveResetTimer = setTimeout(() => {
           isProgrammaticMove = false;
-        }
+        }, 60);
       });
     }
 
@@ -474,26 +470,20 @@
     }
 
     async function requestCompassPermissionIfNeeded() {
-      if (compassPermissionGranted) return;
       if (
         typeof DeviceOrientationEvent !== 'undefined' &&
         typeof DeviceOrientationEvent.requestPermission === 'function'
       ) {
         try {
-          const state = await DeviceOrientationEvent.requestPermission();
-          if (state === 'granted') {
-            compassPermissionGranted = true;
-          }
+          await DeviceOrientationEvent.requestPermission();
         } catch (_) {}
-      } else {
-        compassPermissionGranted = true;
       }
     }
 
     // Controllo dedicato per zoom + / - anche con Course-Up attivo
     class ZoomStepControl {
-      onAdd(mapInstance) {
-        this._map = mapInstance;
+      onAdd(map) {
+        this._map = map;
         this._container = document.createElement('div');
         this._container.className = 'maplibregl-ctrl zoom-step-group';
 
@@ -525,9 +515,7 @@
       }
 
       onRemove() {
-        if (this._container && this._container.parentNode) {
-          this._container.parentNode.removeChild(this._container);
-        }
+        this._container.parentNode.removeChild(this._container);
         this._map = undefined;
       }
     }
@@ -536,8 +524,8 @@
 
     // Controllo per passare da 2D a 3D mantenendo lo stato Course-Up
     class ViewModeControl {
-      onAdd(mapInstance) {
-        this._map = mapInstance;
+      onAdd(map) {
+        this._map = map;
         this._container = document.createElement('div');
         this._container.className = 'maplibregl-ctrl';
 
@@ -579,9 +567,7 @@
       }
 
       onRemove() {
-        if (this._container && this._container.parentNode) {
-          this._container.parentNode.removeChild(this._container);
-        }
+        this._container.parentNode.removeChild(this._container);
         this._map = undefined;
       }
     }
@@ -591,8 +577,8 @@
 
     // Controllo personalizzato per attivare/disattivare Course-Up
     class CourseUpControl {
-      onAdd(mapInstance) {
-        this._map = mapInstance;
+      onAdd(map) {
+        this._map = map;
         this._container = document.createElement('div');
         this._container.className = 'maplibregl-ctrl';
 
@@ -638,9 +624,7 @@
       }
 
       onRemove() {
-        if (this._container && this._container.parentNode) {
-          this._container.parentNode.removeChild(this._container);
-        }
+        this._container.parentNode.removeChild(this._container);
         this._map = undefined;
       }
     }
@@ -668,9 +652,7 @@
       activeTouchCount = ev.touches.length;
       if (activeTouchCount < 2) {
         setTimeout(() => {
-          if (activeTouchCount < 2) {
-            isUserPinchingOrZooming = false;
-          }
+          isUserPinchingOrZooming = false;
         }, 120);
       }
     }, { passive: true });
@@ -684,14 +666,12 @@
     map.on('zoomend', () => {
       if (activeTouchCount < 2) {
         setTimeout(() => {
-          if (activeTouchCount < 2) {
-            isUserPinchingOrZooming = false;
-          }
+          isUserPinchingOrZooming = false;
         }, 120);
       }
     });
 
-    // Se l'utente sposta manualmente la mappa con un dito, mette in pausa Course-Up
+    // Se l'utente sposta o ruota manualmente la mappa con un dito, mette in pausa Course-Up
     map.on('dragstart', (ev) => {
       if (isProgrammaticMove || !courseUpEnabled) return;
       if (isUserPinchingOrZooming || activeTouchCount >= 2) return;
