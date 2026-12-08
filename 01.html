@@ -384,6 +384,7 @@
 
     const map = new maplibregl.Map({
       container: 'map',
+      attributionControl: false,
       style: {
         version: 8,
         sources: {
@@ -884,8 +885,16 @@
           if (routeInfoLabel) routeInfoLabel.textContent = "Buscando ubicación GPS y calculando ruta...";
           getCurrentPositionOnce().then(function(origin) {
             var rawProfile = (routeProfileSelect && routeProfileSelect.value) || "foot";
+            var baseUrl = "https://router.project-osrm.org/route/v1/";
             var osrmProfile = rawProfile === "bus" ? "driving" : rawProfile;
-            var url = "https://router.project-osrm.org/route/v1/" + osrmProfile + "/" + origin[0] + "," + origin[1] + ";" + selectedDestination.coords[0] + "," + selectedDestination.coords[1] + "?overview=full&geometries=geojson";
+            if (rawProfile === "bike") {
+              baseUrl = "https://routing.openstreetmap.de/routed-bike/route/v1/";
+              osrmProfile = "driving";
+            } else if (rawProfile === "foot") {
+              baseUrl = "https://routing.openstreetmap.de/routed-foot/route/v1/";
+              osrmProfile = "driving";
+            }
+            var url = baseUrl + osrmProfile + "/" + origin[0] + "," + origin[1] + ";" + selectedDestination.coords[0] + "," + selectedDestination.coords[1] + "?overview=full&geometries=geojson";
             return fetch(url).then(function(r) { if (!r.ok) throw new Error("Servicio de rutas no disponible"); return r.json(); }).then(function(data) {
               if (!data.routes || !data.routes.length) throw new Error("No se encontró ninguna ruta");
               var route = data.routes[0];
@@ -1003,8 +1012,16 @@
       }else if(pinM){
         pinM.setLngLat(nb.coords);
       }
+      var baseUrl="https://router.project-osrm.org/route/v1/";
       var osrmMode=(mode==="bus")?"driving":mode;
-      var u="https://router.project-osrm.org/route/v1/"+osrmMode+"/"+orig[0]+","+orig[1]+";"+nb.coords[0]+","+nb.coords[1]+"?overview=full&geometries=geojson";
+      if(mode==="bike"){
+        baseUrl="https://routing.openstreetmap.de/routed-bike/route/v1/";
+        osrmMode="driving";
+      }else if(mode==="foot"){
+        baseUrl="https://routing.openstreetmap.de/routed-foot/route/v1/";
+        osrmMode="driving";
+      }
+      var u=baseUrl+osrmMode+"/"+orig[0]+","+orig[1]+";"+nb.coords[0]+","+nb.coords[1]+"?overview=full&geometries=geojson";
       return fetch(u).then(function(r){return r.ok?r.json():null;}).then(function(d){
         if(d&&d.routes&&d.routes.length){
           var rt=d.routes[0];
