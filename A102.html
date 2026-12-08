@@ -275,6 +275,17 @@
       overflow: auto;
     }
   </style>
+
+/* === CONFINE_VICINO_START === */
+<style id="cv-style">
+.border-route-widget{position:fixed;bottom:14px;left:12px;z-index:20;max-width:calc(100vw - 24px);font-family:system-ui,-apple-system,sans-serif;}
+.border-route-trigger{border:none;border-radius:8px;background:#0066ff;color:#fff;box-shadow:0 3px 12px rgba(0,102,255,.35),0 0 0 2px rgba(255,255,255,.9);cursor:pointer;padding:9px 13px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;}
+.border-route-card{display:none;margin-top:8px;background:#fff;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.2);padding:8px 10px;width:290px;max-width:calc(100vw - 24px);font-size:12px;color:#1e293b;}
+.border-route-card.visible{display:block;}
+.border-route-header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;}
+.border-route-status{margin-top:4px;color:#475569;line-height:1.35;}
+</style>
+/* === CONFINE_VICINO_END === */
 </head>
 <body>
   <div id="map"></div>
@@ -1053,5 +1064,41 @@
       startBackgroundTracking();
     });
   </script>
+
+/* === CONFINE_VICINO_START === */
+<div class="border-route-widget" id="borderRouteWidget">
+  <button type="button" class="border-route-trigger" id="nearestBorderBtn">📍 Confine più vicino</button>
+  <div class="border-route-card" id="borderRouteCard">
+    <div class="border-route-header">
+      <span>Tragitto verso confine</span>
+      <button type="button" class="icon-btn" id="closeBorderRouteBtn" title="Chiudi e pulisci">✕</button>
+    </div>
+    <div class="border-route-status" id="borderRouteStatus"></div>
+  </div>
+</div>
+/* === CONFINE_VICINO_END === */
+
+/* === CONFINE_VICINO_START === */
+<script id="cv-script">
+(function(){
+var DEF_PROF="foot";
+var GEO_IT=true;
+function readyMap(cb,n){n=n||0;if(typeof map!=="undefined"&&map&&typeof confineGeoJSON!=="undefined"&&confineGeoJSON){cb(map,confineGeoJSON);return;}if(n<120){setTimeout(function(){readyMap(cb,n+1);},100);}}
+function getLines(g){var out=[];function wg(x){if(!x)return;if(x.type==="LineString"&&Array.isArray(x.coordinates))out.push(x.coordinates);else if(x.type==="MultiLineString"&&Array.isArray(x.coordinates))x.coordinates.forEach(function(c){out.push(c);});else if(x.type==="Polygon"&&Array.isArray(x.coordinates))x.coordinates.forEach(function(r){out.push(r);});else if(x.type==="MultiPolygon"&&Array.isArray(x.coordinates))x.coordinates.forEach(function(p){p.forEach(function(r){out.push(r);});});else if(x.type==="GeometryCollection"&&Array.isArray(x.geometries))x.geometries.forEach(wg);}function wn(o){if(!o)return;if(o.type==="FeatureCollection"&&Array.isArray(o.features))o.features.forEach(wn);else if(o.type==="Feature")wg(o.geometry);else wg(o);}wn(g);return out;}
+function distM(lo1,la1,lo2,la2){var R=6371000,r=Math.PI/180,dLa=(la2-la1)*r,dLo=(lo2-lo1)*r,a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(la1*r)*Math.cos(la2*r)*Math.sin(dLo/2)*Math.sin(dLo/2);return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+function nearSeg(px,py,ax,ay,bx,by){var c=Math.cos(py*Math.PI/180),mLa=111320,mLo=111320*c,axM=(ax-px)*mLo,ayM=(ay-py)*mLa,bxM=(bx-px)*mLo,byM=(by-py)*mLa,dx=bxM-axM,dy=byM-ayM,ls=dx*dx+dy*dy,t=0;if(ls>0){t=-(axM*dx+ayM*dy)/ls;if(t<0)t=0;if(t>1)t=1;}var clLo=ax+t*(bx-ax),clLa=ay+t*(by-ay);return{coords:[clLo,clLa],d:distM(px,py,clLo,clLa)};}
+function nearBorder(orig,geo){var ls=getLines(geo),best=null;for(var i=0;i<ls.length;i++){var pts=ls[i];for(var j=0;j<pts.length-1;j++){var a=pts[j],b=pts[j+1];if(!Array.isArray(a)||!Array.isArray(b)||a.length<2||b.length<2)continue;var r=nearSeg(orig[0],orig[1],a[0],a[1],b[0],b[1]);if(!best||r.d<best.d)best=r;}}return best;}
+function fmtD(m){return m<1000?Math.round(m)+" m":(m/1000).toFixed(2)+" km";}
+readyMap(function(m,geo){
+var btn=document.getElementById("nearestBorderBtn"),card=document.getElementById("borderRouteCard"),st=document.getElementById("borderRouteStatus"),cl=document.getElementById("closeBorderRouteBtn"),pinM=null;
+function posNow(){if(typeof lastCoords!=="undefined"&&Array.isArray(lastCoords)&&lastCoords.length===2)return Promise.resolve(lastCoords);return new Promise(function(res,rej){if(!("geolocation"in navigator)){rej(new Error(GEO_IT?"Geolocalizzazione non disponibile":"No geolocation"));return;}navigator.geolocation.getCurrentPosition(function(p){var c=[p.coords.longitude,p.coords.latitude];if(typeof updateNavigationView==="function")updateNavigationView(c,p.coords.heading);res(c);},function(err){if(GEO_IT){if(err&&err.code===1)rej(new Error("Permesso posizione negato. Consenti la posizione dal browser e ricarica."));else if(err&&err.code===3)rej(new Error("Tempo scaduto ricerca GPS."));else rej(new Error("Posizione GPS non disponibile."));}else rej(err||new Error("Geo error"));},{enableHighAccuracy:true,timeout:10000,maximumAge:5000});});}
+function clearR(){if(m.getLayer("cv-line"))m.removeLayer("cv-line");if(m.getSource("cv-src"))m.removeSource("cv-src");if(pinM){pinM.remove();pinM=null;}}
+function drawR(geom){if(m.getLayer("cv-line"))m.removeLayer("cv-line");if(m.getSource("cv-src"))m.removeSource("cv-src");m.addSource("cv-src",{type:"geojson",data:{type:"Feature",properties:{},geometry:geom}});m.addLayer({id:"cv-line",type:"line",source:"cv-src",layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":"#ea580c","line-width":5,"line-opacity":0.9}});var cs=geom.coordinates||[];if(cs.length>=2&&typeof maplibregl!=="undefined"){var b=new maplibregl.LngLatBounds(cs[0],cs[0]);for(var i=0;i<cs.length;i++)b.extend(cs[i]);var mz=(typeof MAX_SAFE_ZOOM!=="undefined")?MAX_SAFE_ZOOM:18;m.fitBounds(b,{padding:{top:80,bottom:70,left:60,right:80},maxZoom:mz,duration:500});}}
+if(btn){btn.addEventListener("click",function(){if(card)card.classList.add("visible");if(st)st.textContent="Calcolo punto sul confine...";posNow().then(function(orig){var nb=nearBorder(orig,geo);if(!nb||!nb.coords)throw new Error("Confine non trovato.");if(!pinM&&typeof maplibregl!=="undefined"){var el=document.createElement("div");el.className="dest-pin";pinM=new maplibregl.Marker({element:el}).setLngLat(nb.coords).addTo(m);}else if(pinM)pinM.setLngLat(nb.coords);var sel=document.getElementById("routeProfileSelect");var pr=(sel&&sel.value)?sel.value:DEF_PROF;var u="https://router.project-osrm.org/route/v1/"+pr+"/"+orig[0]+","+orig[1]+";"+nb.coords[0]+","+nb.coords[1]+"?overview=full&geometries=geojson";return fetch(u).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.routes&&d.routes.length){var rt=d.routes[0];drawR(rt.geometry);var min=Math.max(1,Math.round(rt.duration/60));if(st)st.textContent="Confine in linea d'aria: "+fmtD(nb.d)+" · Percorso: "+fmtD(rt.distance)+" ("+min+" min)";}else{drawR({type:"LineString",coordinates:[orig,nb.coords]});if(st)st.textContent="Distanza confine: "+fmtD(nb.d);}});}).catch(function(e){if(st)st.textContent=(e&&e.message)||"Errore calcolo tragitto.";});});}
+if(cl){cl.addEventListener("click",function(){clearR();if(card)card.classList.remove("visible");if(st)st.textContent="";});}
+});
+})();
+</script>
+/* === CONFINE_VICINO_END === */
 </body>
 </html>
