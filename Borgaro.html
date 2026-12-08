@@ -3,7 +3,7 @@
 <head>
 <!-- Tag Open Graph per anteprima link -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="BORGARO" />
+  <meta property="og:title" content="Borgaro" />
   <meta property="og:description" content="Mappa interattiva con confini e navigatore Course-Up" />
   <meta property="og:image" content="https://sim-0-red.github.io/Territori/anteprima.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
@@ -11,7 +11,7 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territorio - Base</title>
+  <title>Borgaro</title>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
@@ -318,108 +318,14 @@
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
     const MAX_SAFE_ZOOM = 18;
-    const MIN_HEADING_DELTA = 2;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // URL GeoJSON dei confini comunali e filtro esclusivo per Borgaro Torinese (senza linee a nord)
-    const confineGeoJSONUrl = 'https://raw.githubusercontent.com/guglielmo/geojson-italy/main/geojson/limits_P_1_municipalities.geojson';
-    const COMUNE_TARGET_NAMES = new Set(['borgaro torinese']);
-    const COMUNE_ISTAT_CODES = new Set(['001029', '1029']);
-
-    // Soglia latitudine per escludere i tratti di confine a nord della mappa
-    const NORTH_EXCLUDE_LAT = 45.174;
-
-    function isNorthExcludedPoint(pt) {
-      if (!Array.isArray(pt) || pt.length < 2) return false;
-      const lat = pt[1];
-      return typeof lat === 'number' && lat >= NORTH_EXCLUDE_LAT;
-    }
-
-    function splitRingExcludingNorth(ring) {
-      if (!Array.isArray(ring) || !ring.length) return [];
-      const segments = [];
-      let current = [];
-
-      for (const pt of ring) {
-        if (isNorthExcludedPoint(pt)) {
-          if (current.length >= 2) segments.push(current);
-          current = [];
-        } else {
-          current.push(pt);
-        }
-      }
-      if (current.length >= 2) segments.push(current);
-      return segments;
-    }
-
-    function buildLineFeaturesFromGeometry(geom, properties = {}) {
-      const lineFeatures = [];
-      if (!geom || typeof geom !== 'object') return lineFeatures;
-
-      const rings = [];
-      if (geom.type === 'Polygon') {
-        for (const ring of (geom.coordinates || [])) rings.push(ring);
-      } else if (geom.type === 'MultiPolygon') {
-        for (const poly of (geom.coordinates || [])) {
-          for (const ring of (poly || [])) rings.push(ring);
-        }
-      } else if (geom.type === 'LineString') {
-        rings.push(geom.coordinates || []);
-      } else if (geom.type === 'MultiLineString') {
-        for (const line of (geom.coordinates || [])) rings.push(line);
-      }
-
-      for (const ring of rings) {
-        const segs = splitRingExcludingNorth(ring);
-        for (const coords of segs) {
-          lineFeatures.push({
-            type: 'Feature',
-            properties,
-            geometry: {
-              type: 'LineString',
-              coordinates: coords
-            }
-          });
-        }
-      }
-      return lineFeatures;
-    }
-
-    function normalizeName(str) {
-      return String(str || '')
-        .trim()
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-    }
-
-    function filterBorgaroWithoutNorth(rawGeojson) {
-      const features = Array.isArray(rawGeojson && rawGeojson.features) ? rawGeojson.features : [];
-      const matched = features.filter((feat) => {
-        const props = feat && feat.properties ? feat.properties : {};
-        const rawName = String(props.name || props.NOME || props.comune || '').trim();
-        const normName = normalizeName(rawName);
-        const codeVal = String(
-          props.com_istat_code ?? props.PRO_COM_T ?? props.PRO_COM ?? props.istat_code ?? ''
-        ).trim();
-
-        return COMUNE_TARGET_NAMES.has(normName) || COMUNE_ISTAT_CODES.has(codeVal);
-      });
-
-      const lineFeatures = [];
-      for (const feat of matched) {
-        lineFeatures.push(...buildLineFeaturesFromGeometry(feat.geometry, feat.properties || {}));
-      }
-
-      return {
-        type: 'FeatureCollection',
-        features: lineFeatures
-      };
-    }
+    // Dati GeoJSON del confine estratti da uMap (solo perimetri senza riempimento)
+    const confineGeoJSON = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Borgaro"},"geometry":{"type":"LineString","coordinates":[[7.693644,45.134467],[7.690319,45.133604],[7.684698,45.136162],[7.683496,45.136798],[7.678734,45.137978],[7.667557,45.138537],[7.663802,45.137448],[7.658597,45.136668],[7.653447,45.135919],[7.654595,45.131917],[7.655453,45.129722],[7.656118,45.129465],[7.656386,45.129215],[7.65673,45.128844],[7.65702,45.128259],[7.657062,45.127861],[7.657051,45.127596],[7.654381,45.12472],[7.653072,45.127157],[7.652192,45.128337],[7.651399,45.128966],[7.65068,45.129261],[7.65039,45.129321],[7.649274,45.129212],[7.64277,45.133483],[7.641461,45.13433],[7.641075,45.137205],[7.640882,45.142956],[7.640796,45.14662],[7.640625,45.149389],[7.640582,45.1501],[7.637514,45.153262],[7.637643,45.158224],[7.64202,45.156909],[7.644189,45.157439],[7.646076,45.157908],[7.648694,45.159482],[7.650575,45.16027],[7.652064,45.160964],[7.653179,45.161342],[7.65466,45.161781],[7.657063,45.162613],[7.659895,45.16334],[7.663135,45.163869],[7.665753,45.163582],[7.666783,45.163476],[7.668757,45.162992],[7.670367,45.162508],[7.673242,45.16098],[7.674679,45.159905],[7.675472,45.15918],[7.676308,45.158227],[7.679569,45.157078],[7.681907,45.156216],[7.686755,45.154899],[7.686973,45.154867],[7.687573,45.15054],[7.687895,45.148346],[7.688474,45.146001],[7.689504,45.144004],[7.69047,45.142338],[7.691521,45.140719],[7.692293,45.138889],[7.692915,45.137496],[7.693323,45.136346],[7.693773,45.134485],[7.693648,45.134458]]}}]};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -488,7 +394,7 @@
           }
         ]
       },
-      center: [7.668, 45.164],
+      center: [7.6869, 45.0703],
       zoom: 13,
       maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
@@ -500,34 +406,22 @@
     let courseUpEnabled = false;
     let navMarker = null;
     let lastHeading = 0;
-    let lastAppliedHeading = 0;
     let lastCoords = null;
-    let programmaticMovesInFlight = 0;
+    let isProgrammaticMove = false;
     let moveResetTimer = null;
     let isUserPinchingOrZooming = false;
     let activeTouchCount = 0;
 
-    function isProgrammaticMove() {
-      return programmaticMovesInFlight > 0;
-    }
-
     function moveCameraSafe(options) {
       if (isUserPinchingOrZooming) return;
-      programmaticMovesInFlight += 1;
+      isProgrammaticMove = true;
       if (moveResetTimer) clearTimeout(moveResetTimer);
-
-      const duration = typeof options.duration === 'number' ? options.duration : 300;
       map.easeTo(options);
-
-      const finishMove = () => {
-        if (moveResetTimer) clearTimeout(moveResetTimer);
+      map.once('moveend', () => {
         moveResetTimer = setTimeout(() => {
-          programmaticMovesInFlight = Math.max(0, programmaticMovesInFlight - 1);
-        }, 70);
-      };
-
-      map.once('moveend', finishMove);
-      setTimeout(finishMove, duration + 180);
+          isProgrammaticMove = false;
+        }, 60);
+      });
     }
 
     function stepZoom(delta) {
@@ -675,7 +569,6 @@
 
           if (courseUpEnabled) {
             await requestCompassPermissionIfNeeded();
-            lastAppliedHeading = lastHeading;
             if (lastCoords) {
               moveCameraSafe({
                 center: lastCoords,
@@ -740,7 +633,7 @@
     }, { passive: true });
 
     map.on('zoomstart', (ev) => {
-      if (!isProgrammaticMove() && ev && ev.originalEvent) {
+      if (!isProgrammaticMove && ev && ev.originalEvent) {
         isUserPinchingOrZooming = true;
       }
     });
@@ -755,7 +648,7 @@
 
     // Se l'utente sposta o ruota manualmente la mappa con un dito, mette in pausa Course-Up
     map.on('dragstart', (ev) => {
-      if (isProgrammaticMove() || !courseUpEnabled) return;
+      if (isProgrammaticMove || !courseUpEnabled) return;
       if (isUserPinchingOrZooming || activeTouchCount >= 2) return;
       if (ev && ev.originalEvent) {
         courseUpEnabled = false;
@@ -789,10 +682,6 @@
     });
     map.addControl(geolocate, 'top-right');
 
-    function headingDiff(a, b) {
-      return Math.abs(((a - b + 540) % 360) - 180);
-    }
-
     function updateNavigationView(coords, heading) {
       if (!Array.isArray(coords) || coords.length !== 2) return;
       const [lon, lat] = coords;
@@ -819,13 +708,10 @@
       }
 
       // Sposta la camera solo se l'utente ha attivato Course-Up e non sta facendo pinch-to-zoom con le dita
-      if (courseUpEnabled && !isUserPinchingOrZooming && !isProgrammaticMove()) {
-        if (headingDiff(lastHeading, lastAppliedHeading) >= MIN_HEADING_DELTA) {
-          lastAppliedHeading = lastHeading;
-        }
+      if (courseUpEnabled && !isUserPinchingOrZooming) {
         moveCameraSafe({
           center: lastCoords,
-          bearing: lastAppliedHeading,
+          bearing: lastHeading,
           zoom: map.getZoom(),
           pitch: getTargetPitch(),
           duration: 300,
@@ -859,17 +745,13 @@
     window.addEventListener('deviceorientationabsolute', (e) => {
       if (typeof e.alpha === 'number' && !Number.isNaN(e.alpha) && lastCoords && courseUpEnabled) {
         const compassHeading = (360 - e.alpha) % 360;
-        if (headingDiff(compassHeading, lastAppliedHeading) >= MIN_HEADING_DELTA) {
-          updateNavigationView(lastCoords, compassHeading);
-        }
+        updateNavigationView(lastCoords, compassHeading);
       }
     });
 
     window.addEventListener('deviceorientation', (e) => {
       if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading) && lastCoords && courseUpEnabled) {
-        if (headingDiff(e.webkitCompassHeading, lastAppliedHeading) >= MIN_HEADING_DELTA) {
-          updateNavigationView(lastCoords, e.webkitCompassHeading);
-        }
+        updateNavigationView(lastCoords, e.webkitCompassHeading);
       }
     });
 
@@ -912,7 +794,7 @@
       const c = map.getCenter();
       const delta = 0.25;
       const viewbox = `${(c.lng - delta).toFixed(4)},${(c.lat + delta).toFixed(4)},${(c.lng + delta).toFixed(4)},${(c.lat - delta).toFixed(4)}`;
-      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=it&viewbox=${encodeURIComponent(viewbox)}&q=${encodeURIComponent(q)}`;
+      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=it&viewbox=${encodeURIComponent(viewbox)}&q=${encodeURIComponent(q + ' Torino')}`;
 
       try {
         const res = await fetch(url, { headers: { Accept: 'application/json' } });
@@ -1056,11 +938,7 @@
 
         const url = `https://router.project-osrm.org/route/v1/${profile}/${lon1},${lat1};${lon2},${lat2}?overview=full&geometries=geojson`;
         const res = await fetch(url);
-        if (!res.ok) {
-          throw new Error(profile !== 'driving'
-            ? 'Profilo non supportato dal server OSRM, prova con Auto.'
-            : 'Servizio itinerario non disponibile');
-        }
+        if (!res.ok) throw new Error('Servizio itinerario non disponibile');
         const data = await res.json();
 
         if (!data.routes || !data.routes.length) {
@@ -1092,23 +970,13 @@
       routeInfoLabel.textContent = '';
     });
 
-    async function loadBoundaryLayer() {
-      try {
-        const res = await fetch(confineGeoJSONUrl);
-        if (!res.ok) throw new Error('Impossibile caricare il file GeoJSON dei confini');
-        const rawGeojson = await res.json();
-        const filteredGeojson = filterBorgaroWithoutNorth(rawGeojson);
-
-        if (!filteredGeojson.features.length) {
-          throw new Error('Confine di Borgaro Torinese non trovato nel GeoJSON');
-        }
-
+    map.on('load', () => {
+      if (confineGeoJSON) {
         map.addSource('confine-source', {
           type: 'geojson',
-          data: filteredGeojson
+          data: confineGeoJSON
         });
 
-        // Solo confini marcati con linee blu, senza riempimento interno
         map.addLayer({
           id: 'confine-line',
           type: 'line',
@@ -1119,23 +987,14 @@
           },
           paint: {
             'line-color': '#0066ff',
-            'line-width': 4,
+            'line-width': 5,
             'line-opacity': 1
           }
         });
 
-        fitBoundsToGeoJSON(map, filteredGeojson, false);
-      } catch (err) {
-        const box = document.getElementById('err-box');
-        if (box) {
-          box.style.display = 'block';
-          box.textContent += (box.textContent ? '\n' : '') + (err.message || 'Errore caricamento confini');
-        }
+        fitBoundsToGeoJSON(map, confineGeoJSON, false);
       }
-    }
 
-    map.on('load', () => {
-      loadBoundaryLayer();
       startBackgroundTracking();
     });
   </script>

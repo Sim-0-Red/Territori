@@ -3,7 +3,7 @@
 <head>
 <!-- Tag Open Graph per anteprima link -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="CASELLE" />
+  <meta property="og:title" content="Caselle" />
   <meta property="og:description" content="Mappa interattiva con confini e navigatore Course-Up" />
   <meta property="og:image" content="https://sim-0-red.github.io/Territori/anteprima.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
@@ -11,7 +11,7 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CASELLE</title>
+  <title>Caselle</title>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
@@ -32,6 +32,7 @@
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
     }
 
+    /* Pulsante per attivare/disattivare Course-Up */
     .course-up-btn {
       background: #ffffff;
       border: none;
@@ -53,6 +54,7 @@
       color: #ffffff;
     }
 
+    /* Pulsante per alternare vista 2D / 3D */
     .view-mode-btn {
       background: #ffffff;
       border: none;
@@ -74,6 +76,7 @@
       color: #ffffff;
     }
 
+    /* Controlli zoom + / - compatibili con Course-Up */
     .zoom-step-group {
       display: flex;
       flex-direction: column;
@@ -107,6 +110,7 @@
       background: #e2e8f0;
     }
 
+    /* Lente di ricerca via e pannello itinerario */
     .search-widget {
       position: fixed;
       top: 10px;
@@ -309,47 +313,19 @@
       }
     });
 
+    // Impostazioni vista: 2D (pitch 0) o 3D (pitch 60)
     const PITCH_2D = 0;
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
     const MAX_SAFE_ZOOM = 18;
-    const MIN_HEADING_DELTA = 2;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    const confineGeoJSONUrl = 'https://raw.githubusercontent.com/guglielmo/geojson-italy/main/geojson/limits_P_1_municipalities.geojson';
-    const COMUNE_TARGET_NAMES = new Set(['caselle torinese']);
-    const COMUNE_ISTAT_CODES = new Set(['001063', '1063']);
-
-    function normalizeName(str) {
-      return String(str || '')
-        .trim()
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-    }
-
-    function filterCaselleTorinese(rawGeojson) {
-      const features = Array.isArray(rawGeojson && rawGeojson.features) ? rawGeojson.features : [];
-      const matched = features.filter((feat) => {
-        const props = feat && feat.properties ? feat.properties : {};
-        const rawName = String(props.name || props.NOME || props.comune || '').trim();
-        const normName = normalizeName(rawName);
-        const codeVal = String(
-          props.com_istat_code ?? props.PRO_COM_T ?? props.PRO_COM ?? props.istat_code ?? ''
-        ).trim();
-
-        return COMUNE_TARGET_NAMES.has(normName) || COMUNE_ISTAT_CODES.has(codeVal);
-      });
-
-      return {
-        type: 'FeatureCollection',
-        features: matched
-      };
-    }
+    // Dati GeoJSON del confine estratti da uMap (solo perimetri senza riempimento)
+    const confineGeoJSON = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Caselle"},"geometry":{"type":"LineString","coordinates":[[7.68472,45.194846],[7.6859,45.191097],[7.686243,45.189948],[7.687036,45.186622],[7.687423,45.18499],[7.687423,45.183236],[7.687487,45.182843],[7.689525,45.179425],[7.694197,45.170919],[7.694287,45.170639],[7.684334,45.168939],[7.68339,45.168818],[7.68251,45.167185],[7.683776,45.165748],[7.684977,45.163933],[7.68558,45.162583],[7.686264,45.160636],[7.68665,45.158201],[7.686929,45.154812],[7.683411,45.155886],[7.679765,45.157409],[7.677662,45.15815],[7.675774,45.15871],[7.672642,45.161478],[7.670643,45.162524],[7.663114,45.163885],[7.65835,45.163506],[7.652986,45.161373],[7.651699,45.160737],[7.650329,45.160087],[7.647664,45.15897],[7.645841,45.157742],[7.642751,45.157197],[7.63788,45.158166],[7.635927,45.158347],[7.628567,45.159436],[7.627001,45.156849],[7.620606,45.159361],[7.605974,45.16573],[7.609534,45.169119],[7.610821,45.171933],[7.611508,45.175139],[7.61138,45.179102],[7.611664,45.180793],[7.611424,45.181008],[7.622924,45.189387],[7.629102,45.193259],[7.639854,45.197417],[7.649016,45.198429],[7.657986,45.198051],[7.670079,45.19804],[7.674283,45.1981],[7.677415,45.197495],[7.678359,45.197314],[7.682521,45.195742],[7.684722,45.194846]]}}]};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -418,45 +394,34 @@
           }
         ]
       },
-      center: [7.646, 45.178],
-      zoom: 12,
+      center: [7.6869, 45.0703],
+      zoom: 13,
       maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
     });
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false, showZoom: false }), 'top-right');
 
+    // Stato Course-Up e gestione interazioni touch/camera
     let courseUpEnabled = false;
     let navMarker = null;
     let lastHeading = 0;
-    let lastAppliedHeading = 0;
     let lastCoords = null;
-    let programmaticMovesInFlight = 0;
+    let isProgrammaticMove = false;
     let moveResetTimer = null;
     let isUserPinchingOrZooming = false;
     let activeTouchCount = 0;
 
-    function isProgrammaticMove() {
-      return programmaticMovesInFlight > 0;
-    }
-
     function moveCameraSafe(options) {
       if (isUserPinchingOrZooming) return;
-      programmaticMovesInFlight += 1;
+      isProgrammaticMove = true;
       if (moveResetTimer) clearTimeout(moveResetTimer);
-
-      const duration = typeof options.duration === 'number' ? options.duration : 300;
       map.easeTo(options);
-
-      const finishMove = () => {
-        if (moveResetTimer) clearTimeout(moveResetTimer);
+      map.once('moveend', () => {
         moveResetTimer = setTimeout(() => {
-          programmaticMovesInFlight = Math.max(0, programmaticMovesInFlight - 1);
-        }, 70);
-      };
-
-      map.once('moveend', finishMove);
-      setTimeout(finishMove, duration + 180);
+          isProgrammaticMove = false;
+        }, 60);
+      });
     }
 
     function stepZoom(delta) {
@@ -490,9 +455,10 @@
       }
     }
 
+    // Controllo dedicato per zoom + / - anche con Course-Up attivo
     class ZoomStepControl {
-      onAdd(mapInstance) {
-        this._map = mapInstance;
+      onAdd(map) {
+        this._map = map;
         this._container = document.createElement('div');
         this._container.className = 'maplibregl-ctrl zoom-step-group';
 
@@ -531,9 +497,10 @@
 
     map.addControl(new ZoomStepControl(), 'top-right');
 
+    // Controllo per passare da 2D a 3D mantenendo lo stato Course-Up
     class ViewModeControl {
-      onAdd(mapInstance) {
-        this._map = mapInstance;
+      onAdd(map) {
+        this._map = map;
         this._container = document.createElement('div');
         this._container.className = 'maplibregl-ctrl';
 
@@ -583,9 +550,10 @@
     const viewModeCtrl = new ViewModeControl();
     map.addControl(viewModeCtrl, 'top-right');
 
+    // Controllo personalizzato per attivare/disattivare Course-Up
     class CourseUpControl {
-      onAdd(mapInstance) {
-        this._map = mapInstance;
+      onAdd(map) {
+        this._map = map;
         this._container = document.createElement('div');
         this._container.className = 'maplibregl-ctrl';
 
@@ -601,7 +569,6 @@
 
           if (courseUpEnabled) {
             await requestCompassPermissionIfNeeded();
-            lastAppliedHeading = lastHeading;
             if (lastCoords) {
               moveCameraSafe({
                 center: lastCoords,
@@ -640,6 +607,7 @@
     const courseUpCtrl = new CourseUpControl();
     map.addControl(courseUpCtrl, 'top-right');
 
+    // Traccia il numero di dita sullo schermo per distinguere pinch/zoom da pan manuale
     const mapContainer = map.getCanvasContainer();
     mapContainer.addEventListener('touchstart', (ev) => {
       activeTouchCount = ev.touches.length;
@@ -665,7 +633,7 @@
     }, { passive: true });
 
     map.on('zoomstart', (ev) => {
-      if (!isProgrammaticMove() && ev && ev.originalEvent) {
+      if (!isProgrammaticMove && ev && ev.originalEvent) {
         isUserPinchingOrZooming = true;
       }
     });
@@ -678,8 +646,9 @@
       }
     });
 
+    // Se l'utente sposta o ruota manualmente la mappa con un dito, mette in pausa Course-Up
     map.on('dragstart', (ev) => {
-      if (isProgrammaticMove() || !courseUpEnabled) return;
+      if (isProgrammaticMove || !courseUpEnabled) return;
       if (isUserPinchingOrZooming || activeTouchCount >= 2) return;
       if (ev && ev.originalEvent) {
         courseUpEnabled = false;
@@ -687,6 +656,7 @@
       }
     });
 
+    // Crea il triangolino/freccia da navigatore
     const wrapperEl = document.createElement('div');
     wrapperEl.className = 'nav-marker-wrapper';
 
@@ -699,6 +669,7 @@
     `;
     wrapperEl.appendChild(arrowEl);
 
+    // Pulsante mirino GPS manuale (non sposta la mappa finché non lo premi)
     const geolocate = new maplibregl.GeolocateControl({
       positionOptions: {
         enableHighAccuracy: true,
@@ -710,10 +681,6 @@
       showAccuracyCircle: false
     });
     map.addControl(geolocate, 'top-right');
-
-    function headingDiff(a, b) {
-      return Math.abs(((a - b + 540) % 360) - 180);
-    }
 
     function updateNavigationView(coords, heading) {
       if (!Array.isArray(coords) || coords.length !== 2) return;
@@ -740,13 +707,11 @@
         navMarker.setRotation(lastHeading);
       }
 
-      if (courseUpEnabled && !isUserPinchingOrZooming && !isProgrammaticMove()) {
-        if (headingDiff(lastHeading, lastAppliedHeading) >= MIN_HEADING_DELTA) {
-          lastAppliedHeading = lastHeading;
-        }
+      // Sposta la camera solo se l'utente ha attivato Course-Up e non sta facendo pinch-to-zoom con le dita
+      if (courseUpEnabled && !isUserPinchingOrZooming) {
         moveCameraSafe({
           center: lastCoords,
-          bearing: lastAppliedHeading,
+          bearing: lastHeading,
           zoom: map.getZoom(),
           pitch: getTargetPitch(),
           duration: 300,
@@ -760,6 +725,7 @@
       updateNavigationView([longitude, latitude], heading);
     });
 
+    // Tracciamento GPS in background: aggiorna la freccia senza spostare l'inquadratura iniziale
     function startBackgroundTracking() {
       if (!('geolocation' in navigator)) return;
       navigator.geolocation.watchPosition(
@@ -779,20 +745,17 @@
     window.addEventListener('deviceorientationabsolute', (e) => {
       if (typeof e.alpha === 'number' && !Number.isNaN(e.alpha) && lastCoords && courseUpEnabled) {
         const compassHeading = (360 - e.alpha) % 360;
-        if (headingDiff(compassHeading, lastAppliedHeading) >= MIN_HEADING_DELTA) {
-          updateNavigationView(lastCoords, compassHeading);
-        }
+        updateNavigationView(lastCoords, compassHeading);
       }
     });
 
     window.addEventListener('deviceorientation', (e) => {
       if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading) && lastCoords && courseUpEnabled) {
-        if (headingDiff(e.webkitCompassHeading, lastAppliedHeading) >= MIN_HEADING_DELTA) {
-          updateNavigationView(lastCoords, e.webkitCompassHeading);
-        }
+        updateNavigationView(lastCoords, e.webkitCompassHeading);
       }
     });
 
+    // Ricerca via (Nominatim) + calcolo itinerario da posizione attuale (OSRM)
     const searchToggleBtn = document.getElementById('searchToggleBtn');
     const searchPanel = document.getElementById('searchPanel');
     const closeSearchBtn = document.getElementById('closeSearchBtn');
@@ -831,7 +794,7 @@
       const c = map.getCenter();
       const delta = 0.25;
       const viewbox = `${(c.lng - delta).toFixed(4)},${(c.lat + delta).toFixed(4)},${(c.lng + delta).toFixed(4)},${(c.lat - delta).toFixed(4)}`;
-      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=it&viewbox=${encodeURIComponent(viewbox)}&q=${encodeURIComponent(q)}`;
+      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=it&viewbox=${encodeURIComponent(viewbox)}&q=${encodeURIComponent(q + ' Torino')}`;
 
       try {
         const res = await fetch(url, { headers: { Accept: 'application/json' } });
@@ -975,11 +938,7 @@
 
         const url = `https://router.project-osrm.org/route/v1/${profile}/${lon1},${lat1};${lon2},${lat2}?overview=full&geometries=geojson`;
         const res = await fetch(url);
-        if (!res.ok) {
-          throw new Error(profile !== 'driving'
-            ? 'Profilo non supportato dal server OSRM, prova con Auto.'
-            : 'Servizio itinerario non disponibile');
-        }
+        if (!res.ok) throw new Error('Servizio itinerario non disponibile');
         const data = await res.json();
 
         if (!data.routes || !data.routes.length) {
@@ -1011,23 +970,13 @@
       routeInfoLabel.textContent = '';
     });
 
-    async function loadBoundaryLayer() {
-      try {
-        const res = await fetch(confineGeoJSONUrl);
-        if (!res.ok) throw new Error('Impossibile caricare il file GeoJSON dei confini');
-        const rawGeojson = await res.json();
-        const filteredGeojson = filterCaselleTorinese(rawGeojson);
-
-        if (!filteredGeojson.features.length) {
-          throw new Error('Confine di Caselle Torinese non trovato nel GeoJSON');
-        }
-
+    map.on('load', () => {
+      if (confineGeoJSON) {
         map.addSource('confine-source', {
           type: 'geojson',
-          data: filteredGeojson
+          data: confineGeoJSON
         });
 
-        // Solo confini marcati con linee blu, senza riempimento interno
         map.addLayer({
           id: 'confine-line',
           type: 'line',
@@ -1038,23 +987,14 @@
           },
           paint: {
             'line-color': '#0066ff',
-            'line-width': 4,
+            'line-width': 5,
             'line-opacity': 1
           }
         });
 
-        fitBoundsToGeoJSON(map, filteredGeojson, false);
-      } catch (err) {
-        const box = document.getElementById('err-box');
-        if (box) {
-          box.style.display = 'block';
-          box.textContent += (box.textContent ? '\n' : '') + (err.message || 'Errore caricamento confini');
-        }
+        fitBoundsToGeoJSON(map, confineGeoJSON, false);
       }
-    }
 
-    map.on('load', () => {
-      loadBoundaryLayer();
       startBackgroundTracking();
     });
   </script>

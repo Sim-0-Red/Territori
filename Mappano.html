@@ -3,7 +3,7 @@
 <head>
 <!-- Tag Open Graph per anteprima link -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="MAPPANO" />
+  <meta property="og:title" content="Mappano" />
   <meta property="og:description" content="Mappa interattiva con confini e navigatore Course-Up" />
   <meta property="og:image" content="https://sim-0-red.github.io/Territori/anteprima.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
@@ -11,7 +11,7 @@
   <meta property="og:image:height" content="630" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territorio - Base</title>
+  <title>Mappano</title>
   <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <style>
@@ -318,111 +318,14 @@
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
     const MAX_SAFE_ZOOM = 18;
-    const MIN_HEADING_DELTA = 2;
     let is3DMode = false;
 
     function getTargetPitch() {
       return is3DMode ? PITCH_3D : PITCH_2D;
     }
 
-    // URL GeoJSON dei confini comunali e filtro esclusivo per Mappano (TO)
-    const confineGeoJSONUrl = 'https://raw.githubusercontent.com/guglielmo/geojson-italy/main/geojson/limits_P_1_municipalities.geojson';
-    const COMUNE_TARGET_NAMES = new Set(['mappano']);
-    const COMUNE_ISTAT_CODES = new Set(['001314', '1314']);
-
-    // Soglia per escludere i tratti di confine a nord-ovest (direzione Volpiano)
-    const NORTH_WEST_EXCLUDE_LON = 7.665;
-    const NORTH_WEST_EXCLUDE_LAT = 45.195;
-
-    function isNorthWestExcludedPoint(pt) {
-      if (!Array.isArray(pt) || pt.length < 2) return false;
-      const [lon, lat] = pt;
-      return typeof lon === 'number' && typeof lat === 'number' &&
-        lon <= NORTH_WEST_EXCLUDE_LON && lat >= NORTH_WEST_EXCLUDE_LAT;
-    }
-
-    function splitRingExcludingNorthWest(ring) {
-      if (!Array.isArray(ring) || !ring.length) return [];
-      const segments = [];
-      let current = [];
-
-      for (const pt of ring) {
-        if (isNorthWestExcludedPoint(pt)) {
-          if (current.length >= 2) segments.push(current);
-          current = [];
-        } else {
-          current.push(pt);
-        }
-      }
-      if (current.length >= 2) segments.push(current);
-      return segments;
-    }
-
-    function buildLineFeaturesFromGeometry(geom, properties = {}) {
-      const lineFeatures = [];
-      if (!geom || typeof geom !== 'object') return lineFeatures;
-
-      const rings = [];
-      if (geom.type === 'Polygon') {
-        for (const ring of (geom.coordinates || [])) rings.push(ring);
-      } else if (geom.type === 'MultiPolygon') {
-        for (const poly of (geom.coordinates || [])) {
-          for (const ring of (poly || [])) rings.push(ring);
-        }
-      } else if (geom.type === 'LineString') {
-        rings.push(geom.coordinates || []);
-      } else if (geom.type === 'MultiLineString') {
-        for (const line of (geom.coordinates || [])) rings.push(line);
-      }
-
-      for (const ring of rings) {
-        const segs = splitRingExcludingNorthWest(ring);
-        for (const coords of segs) {
-          lineFeatures.push({
-            type: 'Feature',
-            properties,
-            geometry: {
-              type: 'LineString',
-              coordinates: coords
-            }
-          });
-        }
-      }
-      return lineFeatures;
-    }
-
-    function normalizeName(str) {
-      return String(str || '')
-        .trim()
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-    }
-
-    function filterMappanoWithoutNorthWestVolpiano(rawGeojson) {
-      const features = Array.isArray(rawGeojson && rawGeojson.features) ? rawGeojson.features : [];
-      const matched = features.filter((feat) => {
-        const props = feat && feat.properties ? feat.properties : {};
-        const rawName = String(props.name || props.NOME || props.comune || '').trim();
-        const normName = normalizeName(rawName);
-        if (normName.includes('volpiano')) return false;
-        const codeVal = String(
-          props.com_istat_code ?? props.PRO_COM_T ?? props.PRO_COM ?? props.istat_code ?? ''
-        ).trim();
-
-        return COMUNE_TARGET_NAMES.has(normName) || COMUNE_ISTAT_CODES.has(codeVal);
-      });
-
-      const lineFeatures = [];
-      for (const feat of matched) {
-        lineFeatures.push(...buildLineFeaturesFromGeometry(feat.geometry, feat.properties || {}));
-      }
-
-      return {
-        type: 'FeatureCollection',
-        features: lineFeatures
-      };
-    }
+    // Dati GeoJSON del confine estratti da uMap (solo perimetri senza riempimento)
+    const confineGeoJSON = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Mappano"},"geometry":{"type":"LineString","coordinates":[[7.694228,45.132709],[7.697507,45.131322],[7.703471,45.131867],[7.710421,45.133108],[7.711794,45.137012],[7.712309,45.137345],[7.714583,45.137829],[7.720718,45.137739],[7.724322,45.138919],[7.725009,45.139191],[7.727797,45.143307],[7.72857,45.145001],[7.729311,45.14724],[7.728613,45.148421],[7.728398,45.147574],[7.722349,45.147785],[7.72222,45.149026],[7.71946,45.156735],[7.708518,45.164104],[7.704774,45.168726],[7.699012,45.17145],[7.68425,45.168984],[7.683692,45.168939],[7.68249,45.167336],[7.683885,45.165566],[7.685086,45.1636],[7.685794,45.162057],[7.6862,45.16083],[7.686564,45.158697],[7.686886,45.156215],[7.687208,45.154128],[7.687895,45.149181],[7.688131,45.147498],[7.688774,45.145319],[7.689439,45.144109],[7.691178,45.141278],[7.692743,45.138253],[7.693429,45.136679],[7.69373,45.135045],[7.693944,45.13329],[7.694097,45.132833],[7.694225,45.132727]]}}]};
 
     function extractCoords(geojson) {
       const coords = [];
@@ -491,7 +394,7 @@
           }
         ]
       },
-      center: [7.674, 45.188],
+      center: [7.6869, 45.0703],
       zoom: 13,
       maxZoom: MAX_SAFE_ZOOM,
       pitch: PITCH_2D
@@ -503,34 +406,22 @@
     let courseUpEnabled = false;
     let navMarker = null;
     let lastHeading = 0;
-    let lastAppliedHeading = 0;
     let lastCoords = null;
-    let programmaticMovesInFlight = 0;
+    let isProgrammaticMove = false;
     let moveResetTimer = null;
     let isUserPinchingOrZooming = false;
     let activeTouchCount = 0;
 
-    function isProgrammaticMove() {
-      return programmaticMovesInFlight > 0;
-    }
-
     function moveCameraSafe(options) {
       if (isUserPinchingOrZooming) return;
-      programmaticMovesInFlight += 1;
+      isProgrammaticMove = true;
       if (moveResetTimer) clearTimeout(moveResetTimer);
-
-      const duration = typeof options.duration === 'number' ? options.duration : 300;
       map.easeTo(options);
-
-      const finishMove = () => {
-        if (moveResetTimer) clearTimeout(moveResetTimer);
+      map.once('moveend', () => {
         moveResetTimer = setTimeout(() => {
-          programmaticMovesInFlight = Math.max(0, programmaticMovesInFlight - 1);
-        }, 70);
-      };
-
-      map.once('moveend', finishMove);
-      setTimeout(finishMove, duration + 180);
+          isProgrammaticMove = false;
+        }, 60);
+      });
     }
 
     function stepZoom(delta) {
@@ -678,7 +569,6 @@
 
           if (courseUpEnabled) {
             await requestCompassPermissionIfNeeded();
-            lastAppliedHeading = lastHeading;
             if (lastCoords) {
               moveCameraSafe({
                 center: lastCoords,
@@ -743,7 +633,7 @@
     }, { passive: true });
 
     map.on('zoomstart', (ev) => {
-      if (!isProgrammaticMove() && ev && ev.originalEvent) {
+      if (!isProgrammaticMove && ev && ev.originalEvent) {
         isUserPinchingOrZooming = true;
       }
     });
@@ -758,7 +648,7 @@
 
     // Se l'utente sposta o ruota manualmente la mappa con un dito, mette in pausa Course-Up
     map.on('dragstart', (ev) => {
-      if (isProgrammaticMove() || !courseUpEnabled) return;
+      if (isProgrammaticMove || !courseUpEnabled) return;
       if (isUserPinchingOrZooming || activeTouchCount >= 2) return;
       if (ev && ev.originalEvent) {
         courseUpEnabled = false;
@@ -792,10 +682,6 @@
     });
     map.addControl(geolocate, 'top-right');
 
-    function headingDiff(a, b) {
-      return Math.abs(((a - b + 540) % 360) - 180);
-    }
-
     function updateNavigationView(coords, heading) {
       if (!Array.isArray(coords) || coords.length !== 2) return;
       const [lon, lat] = coords;
@@ -822,13 +708,10 @@
       }
 
       // Sposta la camera solo se l'utente ha attivato Course-Up e non sta facendo pinch-to-zoom con le dita
-      if (courseUpEnabled && !isUserPinchingOrZooming && !isProgrammaticMove()) {
-        if (headingDiff(lastHeading, lastAppliedHeading) >= MIN_HEADING_DELTA) {
-          lastAppliedHeading = lastHeading;
-        }
+      if (courseUpEnabled && !isUserPinchingOrZooming) {
         moveCameraSafe({
           center: lastCoords,
-          bearing: lastAppliedHeading,
+          bearing: lastHeading,
           zoom: map.getZoom(),
           pitch: getTargetPitch(),
           duration: 300,
@@ -862,17 +745,13 @@
     window.addEventListener('deviceorientationabsolute', (e) => {
       if (typeof e.alpha === 'number' && !Number.isNaN(e.alpha) && lastCoords && courseUpEnabled) {
         const compassHeading = (360 - e.alpha) % 360;
-        if (headingDiff(compassHeading, lastAppliedHeading) >= MIN_HEADING_DELTA) {
-          updateNavigationView(lastCoords, compassHeading);
-        }
+        updateNavigationView(lastCoords, compassHeading);
       }
     });
 
     window.addEventListener('deviceorientation', (e) => {
       if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading) && lastCoords && courseUpEnabled) {
-        if (headingDiff(e.webkitCompassHeading, lastAppliedHeading) >= MIN_HEADING_DELTA) {
-          updateNavigationView(lastCoords, e.webkitCompassHeading);
-        }
+        updateNavigationView(lastCoords, e.webkitCompassHeading);
       }
     });
 
@@ -915,7 +794,7 @@
       const c = map.getCenter();
       const delta = 0.25;
       const viewbox = `${(c.lng - delta).toFixed(4)},${(c.lat + delta).toFixed(4)},${(c.lng + delta).toFixed(4)},${(c.lat - delta).toFixed(4)}`;
-      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=it&viewbox=${encodeURIComponent(viewbox)}&q=${encodeURIComponent(q)}`;
+      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=it&viewbox=${encodeURIComponent(viewbox)}&q=${encodeURIComponent(q + ' Torino')}`;
 
       try {
         const res = await fetch(url, { headers: { Accept: 'application/json' } });
@@ -1059,11 +938,7 @@
 
         const url = `https://router.project-osrm.org/route/v1/${profile}/${lon1},${lat1};${lon2},${lat2}?overview=full&geometries=geojson`;
         const res = await fetch(url);
-        if (!res.ok) {
-          throw new Error(profile !== 'driving'
-            ? 'Profilo non supportato dal server OSRM, prova con Auto.'
-            : 'Servizio itinerario non disponibile');
-        }
+        if (!res.ok) throw new Error('Servizio itinerario non disponibile');
         const data = await res.json();
 
         if (!data.routes || !data.routes.length) {
@@ -1095,23 +970,13 @@
       routeInfoLabel.textContent = '';
     });
 
-    async function loadBoundaryLayer() {
-      try {
-        const res = await fetch(confineGeoJSONUrl);
-        if (!res.ok) throw new Error('Impossibile caricare il file GeoJSON dei confini');
-        const rawGeojson = await res.json();
-        const filteredGeojson = filterMappanoWithoutNorthWestVolpiano(rawGeojson);
-
-        if (!filteredGeojson.features.length) {
-          throw new Error('Confine di Mappano non trovato nel GeoJSON');
-        }
-
+    map.on('load', () => {
+      if (confineGeoJSON) {
         map.addSource('confine-source', {
           type: 'geojson',
-          data: filteredGeojson
+          data: confineGeoJSON
         });
 
-        // Solo confini marcati con linee blu, senza riempimento interno
         map.addLayer({
           id: 'confine-line',
           type: 'line',
@@ -1122,23 +987,14 @@
           },
           paint: {
             'line-color': '#0066ff',
-            'line-width': 4,
+            'line-width': 5,
             'line-opacity': 1
           }
         });
 
-        fitBoundsToGeoJSON(map, filteredGeojson, false);
-      } catch (err) {
-        const box = document.getElementById('err-box');
-        if (box) {
-          box.style.display = 'block';
-          box.textContent += (box.textContent ? '\n' : '') + (err.message || 'Errore caricamento confini');
-        }
+        fitBoundsToGeoJSON(map, confineGeoJSON, false);
       }
-    }
 
-    map.on('load', () => {
-      loadBoundaryLayer();
       startBackgroundTracking();
     });
   </script>
