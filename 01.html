@@ -1108,6 +1108,7 @@
   }
 
   function fetchTransitToBorder(orig,dest){
+    if(!okPt(orig)||!okPt(dest))return Promise.resolve(null);
     var u="https://api.transitous.org/api/v5/plan?fromPlace="+encodeURIComponent(orig[1]+","+orig[0])+"&toPlace="+encodeURIComponent(dest[1]+","+dest[0])+"&mode=TRANSIT,WALK&numItineraries=1";
     return fetch(u).then(function(r){return r.ok?r.json():null;}).then(function(d){
       var itin=d&&Array.isArray(d.itineraries)&&d.itineraries[0];
@@ -1115,23 +1116,24 @@
       var lines=[],stops=[],cs=[];
       for(var i=0;i<itin.legs.length;i++){
         var leg=itin.legs[i];
+        if(!leg)continue;
         var lbl=leg.routeShortName||leg.route||(leg.mode&&leg.mode!=="WALK"?leg.mode:"");
         if(lbl&&lines.indexOf(lbl)===-1)lines.push(lbl);
         if(leg.from&&leg.from.name&&stops.indexOf(leg.from.name)===-1)stops.push(leg.from.name);
         if(leg.to&&leg.to.name&&stops.indexOf(leg.to.name)===-1)stops.push(leg.to.name);
         if(leg.legGeometry&&leg.legGeometry.points){
           var dec=decodePoly(leg.legGeometry.points);
-          for(var k=0;k<dec.length;k++)cs.push(dec[k]);
+          for(var k=0;k<dec.length;k++){if(okPt(dec[k]))cs.push(dec[k]);}
         }
-        if(cs.length<2&&leg.from&&leg.to&&typeof leg.from.lon==="number"&&typeof leg.to.lon==="number"){
-          if(Math.abs(leg.from.lat)<=90&&Math.abs(leg.from.lon)<=180)cs.push([leg.from.lon,leg.from.lat]);
-          if(Math.abs(leg.to.lat)<=90&&Math.abs(leg.to.lon)<=180)cs.push([leg.to.lon,leg.to.lat]);
-        }
+      }
+      var validCs=cs.filter(okPt);
+      if(validCs.length<2){
+        validCs=[orig,dest];
       }
       var min=Math.max(1,Math.round((typeof itin.duration==="number"?itin.duration:0)/60));
       var txt="Línea recta: "+fmtD(distM(orig[0],orig[1],dest[0],dest[1]))+" · Bus/TPL: "+(lines.length?"Línea "+lines.join(", "):"Transporte público")+" (~"+min+" min)";
       if(stops.length>=2)txt+=" · "+stops[0]+" → "+stops[stops.length-1];
-      return {text:txt,geometry:cs.length>=2?{type:"LineString",coordinates:cs}:null};
+      return {text:txt,geometry:{type:"LineString",coordinates:validCs}};
     }).catch(function(){return null;});
   }
 
@@ -1186,8 +1188,9 @@
     if(st)st.textContent="Calculando punto más cercano del límite...";
     if(busLink)busLink.style.display="none";
     posNow().then(function(orig){
+      if(!okPt(orig))throw new Error("Ubicación GPS no válida.");
       var nb=nearBorder(orig,geo);
-      if(!nb||!nb.coords)throw new Error("No se encontró el límite del territorio.");
+      if(!nb||!okPt(nb.coords))throw new Error("No se encontró el límite del territorio.");
       if(!pinM&&typeof maplibregl!=="undefined"){
         var el=document.createElement("div");
         el.className="dest-pin";
