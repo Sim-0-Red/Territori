@@ -820,22 +820,28 @@
         if (searchBusLink && searchBusLink.getAttribute("data-ready") === "1") searchBusLink.style.display = "inline-block";
       }
 
-      function decodePolylineCoords(encoded, precision) {
+      function decodePolylineRaw(encoded, precision) {
         if (!encoded || typeof encoded !== "string") return [];
         var factor = Math.pow(10, precision || 5);
         var index = 0, lat = 0, lon = 0, coords = [];
         while (index < encoded.length) {
           var b, shift = 0, result = 0;
           do { b = encoded.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
-          var dlat = ((result & 1) ? ~(result >> 1) : (result >> 1));
-          lat += dlat;
+          lat += ((result & 1) ? ~(result >> 1) : (result >> 1));
           shift = 0; result = 0;
           do { b = encoded.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
-          var dlon = ((result & 1) ? ~(result >> 1) : (result >> 1));
-          lon += dlon;
-          coords.push([lon / factor, lat / factor]);
+          lon += ((result & 1) ? ~(result >> 1) : (result >> 1));
+          var cLon = lon / factor, cLat = lat / factor;
+          if (typeof cLon === "number" && typeof cLat === "number" && !isNaN(cLon) && !isNaN(cLat) && Math.abs(cLat) <= 90 && Math.abs(cLon) <= 180) {
+            coords.push([cLon, cLat]);
+          }
         }
         return coords;
+      }
+      function decodePolylineCoords(encoded) {
+        var pts5 = decodePolylineRaw(encoded, 5);
+        if (pts5.length >= 2) return pts5;
+        return decodePolylineRaw(encoded, 6);
       }
 
       function fetchTransitRouteInfo(orig, dest) {
@@ -851,11 +857,12 @@
             if (leg.from && leg.from.name && stops.indexOf(leg.from.name) === -1) stops.push(leg.from.name);
             if (leg.to && leg.to.name && stops.indexOf(leg.to.name) === -1) stops.push(leg.to.name);
             if (leg.legGeometry && leg.legGeometry.points) {
-              var dec = decodePolylineCoords(leg.legGeometry.points, 5);
-              if (dec.length < 2 && Math.abs(dec[0][0]) > 180) dec = decodePolylineCoords(leg.legGeometry.points, 6);
+              var dec = decodePolylineCoords(leg.legGeometry.points);
               for (var k = 0; k < dec.length; k++) coords.push(dec[k]);
-            } else if (leg.from && leg.to && typeof leg.from.lon === "number" && typeof leg.to.lon === "number") {
-              coords.push([leg.from.lon, leg.from.lat], [leg.to.lon, leg.to.lat]);
+            }
+            if (coords.length < 2 && leg.from && leg.to && typeof leg.from.lon === "number" && typeof leg.to.lon === "number") {
+              if (Math.abs(leg.from.lat) <= 90 && Math.abs(leg.from.lon) <= 180) coords.push([leg.from.lon, leg.from.lat]);
+              if (Math.abs(leg.to.lat) <= 90 && Math.abs(leg.to.lon) <= 180) coords.push([leg.to.lon, leg.to.lat]);
             }
           }
           var totalSec = typeof itin.duration === "number" ? itin.duration : 0;
@@ -937,14 +944,20 @@
         if (targetMap.getLayer("itinerario-line")) targetMap.removeLayer("itinerario-line");
         if (targetMap.getSource("itinerario-source")) targetMap.removeSource("itinerario-source");
       }
+      function isValidLngLat(pt) {
+        return Array.isArray(pt) && pt.length >= 2 && typeof pt[0] === "number" && typeof pt[1] === "number" && !isNaN(pt[0]) && !isNaN(pt[1]) && Math.abs(pt[1]) <= 90 && Math.abs(pt[0]) <= 180;
+      }
       function drawRouteGeoJSON(geometry) {
+        if (!geometry || !Array.isArray(geometry.coordinates)) return;
+        var validCoords = geometry.coordinates.filter(isValidLngLat);
+        if (validCoords.length < 2) return;
+        var cleanGeom = { type: "LineString", coordinates: validCoords };
         clearRouteLayer();
-        targetMap.addSource("itinerario-source", { type: "geojson", data: { type: "Feature", properties: {}, geometry: geometry } });
+        targetMap.addSource("itinerario-source", { type: "geojson", data: { type: "Feature", properties: {}, geometry: cleanGeom } });
         targetMap.addLayer({ id: "itinerario-line", type: "line", source: "itinerario-source", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#9333ea", "line-width": 5.5, "line-opacity": 0.95 } });
-        var coords = geometry.coordinates || [];
-        if (coords.length >= 2 && typeof maplibregl !== "undefined") {
-          var bounds = new maplibregl.LngLatBounds(coords[0], coords[0]);
-          for (var i = 0; i < coords.length; i++) bounds.extend(coords[i]);
+        if (typeof maplibregl !== "undefined") {
+          var bounds = new maplibregl.LngLatBounds(validCoords[0], validCoords[0]);
+          for (var i = 0; i < validCoords.length; i++) bounds.extend(validCoords[i]);
           var maxZ = (typeof MAX_SAFE_ZOOM !== "undefined") ? MAX_SAFE_ZOOM : 18;
           targetMap.fitBounds(bounds, { padding: { top: 80, bottom: 70, left: 60, right: 80 }, maxZoom: maxZ, duration: 500 });
         }
@@ -1071,7 +1084,7 @@
     },15000);
   }
 
-  function decodePoly(enc,prec){
+  function decodePolyRaw(enc,prec){
     if(!enc||typeof enc!=="string")return[];
     var fac=Math.pow(10,prec||5),idx=0,la=0,lo=0,cs=[];
     while(idx<enc.length){
@@ -1081,9 +1094,17 @@
       sh=0;res=0;
       do{b=enc.charCodeAt(idx++)-63;res|=(b&0x1f)<<sh;sh+=5;}while(b>=0x20);
       lo+=((res&1)?~(res>>1):(res>>1));
-      cs.push([lo/fac,la/fac]);
+      var cLo=lo/fac,cLa=la/fac;
+      if(typeof cLo==="number"&&typeof cLa==="number"&&!isNaN(cLo)&&!isNaN(cLa)&&Math.abs(cLa)<=90&&Math.abs(cLo)<=180){
+        cs.push([cLo,cLa]);
+      }
     }
     return cs;
+  }
+  function decodePoly(enc){
+    var p5=decodePolyRaw(enc,5);
+    if(p5.length>=2)return p5;
+    return decodePolyRaw(enc,6);
   }
 
   function fetchTransitToBorder(orig,dest){
@@ -1099,11 +1120,12 @@
         if(leg.from&&leg.from.name&&stops.indexOf(leg.from.name)===-1)stops.push(leg.from.name);
         if(leg.to&&leg.to.name&&stops.indexOf(leg.to.name)===-1)stops.push(leg.to.name);
         if(leg.legGeometry&&leg.legGeometry.points){
-          var dec=decodePoly(leg.legGeometry.points,5);
-          if(dec.length<2&&Math.abs(dec[0][0])>180)dec=decodePoly(leg.legGeometry.points,6);
+          var dec=decodePoly(leg.legGeometry.points);
           for(var k=0;k<dec.length;k++)cs.push(dec[k]);
-        }else if(leg.from&&leg.to&&typeof leg.from.lon==="number"&&typeof leg.to.lon==="number"){
-          cs.push([leg.from.lon,leg.from.lat],[leg.to.lon,leg.to.lat]);
+        }
+        if(cs.length<2&&leg.from&&leg.to&&typeof leg.from.lon==="number"&&typeof leg.to.lon==="number"){
+          if(Math.abs(leg.from.lat)<=90&&Math.abs(leg.from.lon)<=180)cs.push([leg.from.lon,leg.from.lat]);
+          if(Math.abs(leg.to.lat)<=90&&Math.abs(leg.to.lon)<=180)cs.push([leg.to.lon,leg.to.lat]);
         }
       }
       var min=Math.max(1,Math.round((typeof itin.duration==="number"?itin.duration:0)/60));
@@ -1136,15 +1158,21 @@
     if(busLink){busLink.style.display="none";}
   }
 
+  function okPt(p){
+    return Array.isArray(p)&&p.length>=2&&typeof p[0]==="number"&&typeof p[1]==="number"&&!isNaN(p[0])&&!isNaN(p[1])&&Math.abs(p[1])<=90&&Math.abs(p[0])<=180;
+  }
   function drawR(geom){
+    if(!geom||!Array.isArray(geom.coordinates))return;
+    var vcs=geom.coordinates.filter(okPt);
+    if(vcs.length<2)return;
+    var cGeom={type:"LineString",coordinates:vcs};
     if(m.getLayer("cv-line"))m.removeLayer("cv-line");
     if(m.getSource("cv-src"))m.removeSource("cv-src");
-    m.addSource("cv-src",{type:"geojson",data:{type:"Feature",properties:{},geometry:geom}});
+    m.addSource("cv-src",{type:"geojson",data:{type:"Feature",properties:{},geometry:cGeom}});
     m.addLayer({id:"cv-line",type:"line",source:"cv-src",layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":"#9333ea","line-width":5.5,"line-opacity":0.95}});
-    var cs=geom.coordinates||[];
-    if(cs.length>=2&&typeof maplibregl!=="undefined"){
-      var b=new maplibregl.LngLatBounds(cs[0],cs[0]);
-      for(var i=0;i<cs.length;i++)b.extend(cs[i]);
+    if(typeof maplibregl!=="undefined"){
+      var b=new maplibregl.LngLatBounds(vcs[0],vcs[0]);
+      for(var i=0;i<vcs.length;i++)b.extend(vcs[i]);
       var mz=(typeof MAX_SAFE_ZOOM!=="undefined")?MAX_SAFE_ZOOM:18;
       m.fitBounds(b,{padding:{top:80,bottom:130,left:60,right:80},maxZoom:mz,duration:500});
     }
@@ -1173,9 +1201,8 @@
           busLink.style.display="inline-block";
         }
         return fetchTransitToBorder(orig,nb.coords).then(function(tRes){
-          if(tRes&&tRes.text){
-            if(tRes.geometry)drawR(tRes.geometry);
-            else drawR({type:"LineString",coordinates:[orig,nb.coords]});
+          if(tRes&&tRes.text&&tRes.geometry&&Array.isArray(tRes.geometry.coordinates)&&tRes.geometry.coordinates.filter(okPt).length>=2){
+            drawR(tRes.geometry);
             if(st)st.textContent=tRes.text;
             showBorderCardWithTimer();
             return;
