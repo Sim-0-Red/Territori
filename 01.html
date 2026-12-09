@@ -160,7 +160,11 @@
     .border-mode-option{width:100%;text-align:left;border:none;border-radius:8px;background:#f8fafc;color:#0f172a;padding:11px 12px;font-size:15.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;}
     .border-mode-option:hover,.border-mode-option:active{background:#eff6ff;color:#0066ff;}
     .border-route-trigger{border:none;border-radius:8px;background:#0066ff;color:#fff;box-shadow:0 3px 10px rgba(0,102,255,.35),0 0 0 2px rgba(255,255,255,.95);cursor:pointer;padding:8px 11px;font-size:16px;font-weight:800;line-height:1.1;display:flex;align-items:center;gap:5px;letter-spacing:0;}
-    .map-credit-badge{position:fixed;bottom:8px;right:10px;z-index:15;pointer-events:none;user-select:none;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:13px;font-weight:700;line-height:1;color:rgba(15,23,42,0.72);background:rgba(255,255,255,0.78);border:1px solid rgba(15,23,42,0.16);border-radius:999px;padding:3px 7px;}
+    .map-credit-badge{position:fixed;bottom:8px;right:10px;z-index:50;touch-action:manipulation;cursor:pointer;user-select:none;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:14px;font-weight:700;line-height:1;color:rgba(15,23,42,0.9);background:rgba(255,255,255,0.92);border:1.5px solid rgba(15,23,42,0.25);border-radius:999px;padding:5px 9px;box-shadow:0 2px 6px rgba(0,0,0,0.22);}
+    .map-credit-popover{display:none;position:fixed;bottom:42px;right:10px;z-index:60;width:275px;max-width:calc(100vw - 24px);background:#ffffff;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.28);padding:10px 12px;font-family:system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.38;}
+    .map-credit-popover.open{display:block;}
+    .map-credit-popover-head{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14.5px;margin-bottom:4px;}
+    .map-credit-close{border:none;background:#f1f5f9;color:#1e293b;border-radius:6px;padding:3px 8px;font-size:12.5px;font-weight:700;cursor:pointer;}
     .border-route-card{display:none;margin-top:8px;background:#fff;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.25);padding:12px 14px;width:330px;max-width:calc(100vw - 24px);font-size:16px;color:#0f172a;}
     .border-route-card.visible{display:block;}
     .border-route-header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px;font-weight:700;color:#0f172a;}
@@ -811,7 +815,7 @@
         searchInfoHideTimer = setTimeout(function() {
           if (routeInfoLabel) routeInfoLabel.style.display = "none";
           if (searchBusLink) searchBusLink.style.display = "none";
-        }, 15000);
+        }, 10000);
       }
 
       function showSearchInfoNow() {
@@ -1081,7 +1085,7 @@
     if(borderHideTimer)clearTimeout(borderHideTimer);
     borderHideTimer=setTimeout(function(){
       if(card)card.classList.remove("visible");
-    },15000);
+    },10000);
   }
 
   function decodePolyRaw(enc,prec){
@@ -1297,6 +1301,74 @@
   });
   })();
   </script>
-  <span class="map-credit-badge" aria-hidden="true">i</span>
+  <button type="button" class="map-credit-badge" id="mapCreditBtn" aria-label="Información del mapa" title="Información del mapa">i</button>
+  <div class="map-credit-popover" id="mapCreditPopover" role="dialog" aria-label="Información del mapa">
+    <div class="map-credit-popover-head">
+      <span>Información del mapa</span>
+      <button type="button" class="map-credit-close" id="mapCreditCloseBtn" aria-label="Cerrar">✕</button>
+    </div>
+    <div>Mapa base: © Esri, OpenStreetMap contributors · Rutas: OSRM / Transitous · Límites: uMap / GeoJSON.</div>
+  </div>
+  <script>
+    (function() {
+      var infoBtn = document.getElementById("mapCreditBtn");
+      var infoPop = document.getElementById("mapCreditPopover");
+      var infoClose = document.getElementById("mapCreditCloseBtn");
+      var infoAutoHideTimer = null;
+      var touchedRecently = false;
+      if (!infoBtn || !infoPop) return;
+
+      function hideInfoPopover() {
+        if (infoAutoHideTimer) {
+          clearTimeout(infoAutoHideTimer);
+          infoAutoHideTimer = null;
+        }
+        infoPop.classList.remove("open");
+      }
+
+      function toggleInfoPopover() {
+        var willOpen = !infoPop.classList.contains("open");
+        if (infoAutoHideTimer) {
+          clearTimeout(infoAutoHideTimer);
+          infoAutoHideTimer = null;
+        }
+        if (willOpen) {
+          infoPop.classList.add("open");
+          infoAutoHideTimer = setTimeout(function() {
+            infoPop.classList.remove("open");
+          }, 4000);
+        } else {
+          infoPop.classList.remove("open");
+        }
+      }
+
+      infoBtn.addEventListener("touchend", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        touchedRecently = true;
+        toggleInfoPopover();
+        setTimeout(function() { touchedRecently = false; }, 350);
+      }, { passive: false });
+
+      infoBtn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        if (touchedRecently) return;
+        toggleInfoPopover();
+      });
+
+      if (infoClose) {
+        infoClose.addEventListener("click", function(e) {
+          e.stopPropagation();
+          hideInfoPopover();
+        });
+      }
+
+      document.addEventListener("click", function(e) {
+        if (infoPop.classList.contains("open") && !infoPop.contains(e.target) && e.target !== infoBtn) {
+          hideInfoPopover();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
