@@ -35,17 +35,17 @@
     .course-up-btn {
       background: #ffffff;
       border: 2px solid #0066ff;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+      border-radius: 7px;
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.22);
       cursor: pointer;
-      padding: 6px 10px;
+      padding: 5px 8px;
       font-family: system-ui, -apple-system, sans-serif;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 800;
       color: #0f172a;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       line-height: 1.1;
       letter-spacing: 0;
     }
@@ -141,7 +141,9 @@
     .search-results { margin-top: 8px; max-height: 220px; overflow-y: auto; border-top: 1px solid #e2e8f0; }
     .search-item { padding: 10px 8px; font-size: 14.5px; line-height: 1.35; color: #0f172a; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
     .search-item:hover { background: #eff6ff; }
-    .route-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; display: none; font-size: 14.5px; color: #0f172a; }
+    .route-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; display: none; font-size: 16px; line-height: 1.38; color: #0f172a; }
+    .route-info-text { color: #1e293b; margin-top: 5px; font-size: 16px; line-height: 1.38; font-weight: 500; }
+    .route-bus-link { display: none; margin-top: 8px; font-size: 15.5px; font-weight: 700; color: #9333ea; text-decoration: underline; }
     .route-box.visible { display: block; }
     .route-actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
     .route-btn { border: none; border-radius: 6px; background: #0066ff; color: #ffffff; cursor: pointer; padding: 8px 12px; font-size: 14px; font-weight: 700; }
@@ -157,13 +159,13 @@
     .border-dropdown-title{font-size:13.5px;font-weight:700;color:#475569;padding:4px 8px 2px 8px;}
     .border-mode-option{width:100%;text-align:left;border:none;border-radius:8px;background:#f8fafc;color:#0f172a;padding:11px 12px;font-size:15.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;}
     .border-mode-option:hover,.border-mode-option:active{background:#eff6ff;color:#0066ff;}
-    .border-route-trigger{border:none;border-radius:10px;background:#0066ff;color:#fff;box-shadow:0 3px 12px rgba(0,102,255,.38),0 0 0 2px rgba(255,255,255,.95);cursor:pointer;padding:10px 13px;font-size:18.5px;font-weight:800;line-height:1.1;display:flex;align-items:center;gap:6px;letter-spacing:0;}
+    .border-route-trigger{border:none;border-radius:8px;background:#0066ff;color:#fff;box-shadow:0 3px 10px rgba(0,102,255,.35),0 0 0 2px rgba(255,255,255,.95);cursor:pointer;padding:8px 11px;font-size:16px;font-weight:800;line-height:1.1;display:flex;align-items:center;gap:5px;letter-spacing:0;}
     .map-credit-badge{position:fixed;bottom:8px;right:10px;z-index:15;pointer-events:none;user-select:none;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:13px;font-weight:700;line-height:1;color:rgba(15,23,42,0.72);background:rgba(255,255,255,0.78);border:1px solid rgba(15,23,42,0.16);border-radius:999px;padding:3px 7px;}
-    .border-route-card{display:none;margin-top:8px;background:#fff;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.25);padding:12px 14px;width:320px;max-width:calc(100vw - 24px);font-size:14.5px;color:#0f172a;}
+    .border-route-card{display:none;margin-top:8px;background:#fff;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.25);padding:12px 14px;width:330px;max-width:calc(100vw - 24px);font-size:16px;color:#0f172a;}
     .border-route-card.visible{display:block;}
-    .border-route-header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15.5px;font-weight:700;color:#0f172a;}
-    .border-route-status{margin-top:6px;font-size:14.5px;font-weight:500;color:#1e293b;line-height:1.4;}
-    .border-bus-link{display:none;margin-top:8px;font-size:14px;font-weight:700;color:#9333ea;text-decoration:underline;}
+    .border-route-header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px;font-weight:700;color:#0f172a;}
+    .border-route-status{margin-top:6px;font-size:16px;font-weight:500;color:#1e293b;line-height:1.38;}
+    .border-bus-link{display:none;margin-top:8px;font-size:15.5px;font-weight:700;color:#9333ea;text-decoration:underline;}
   </style>
 </head>
 <body>
@@ -178,8 +180,9 @@
       </div>
       <div class="search-results" id="searchResults"></div>
       <div class="route-box" id="routeBox">
-        <div id="routeTargetLabel" style="font-weight:700;"></div>
-        <div id="routeInfoLabel" style="color:#334155; margin-top:4px;"></div>
+        <div id="routeTargetLabel" style="font-weight:700;font-size:16.5px;"></div>
+        <div id="routeInfoLabel" class="route-info-text"></div>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="route-bus-link" id="searchBusLink">🚌 Ver líneas y horarios de bus en Google Maps</a>
         <div class="route-actions">
           <select id="routeProfileSelect" class="route-mode-select" title="Medio de transporte">
             <option value="foot">🚶 A pie</option>
@@ -797,10 +800,76 @@
       var routeBox = document.getElementById("routeBox");
       var routeTargetLabel = document.getElementById("routeTargetLabel");
       var routeInfoLabel = document.getElementById("routeInfoLabel");
+      var searchBusLink = document.getElementById("searchBusLink");
       var routeProfileSelect = document.getElementById("routeProfileSelect");
       var calcRouteBtn = document.getElementById("calcRouteBtn");
       var clearRouteBtn = document.getElementById("clearRouteBtn");
-      var selectedDestination = null, destMarker = null, searchDebounceTimer = null;
+      var selectedDestination = null, destMarker = null, searchDebounceTimer = null, searchInfoHideTimer = null;
+
+      function scheduleSearchInfoAutoHide() {
+        if (searchInfoHideTimer) clearTimeout(searchInfoHideTimer);
+        searchInfoHideTimer = setTimeout(function() {
+          if (routeInfoLabel) routeInfoLabel.style.display = "none";
+          if (searchBusLink) searchBusLink.style.display = "none";
+        }, 15000);
+      }
+
+      function showSearchInfoNow() {
+        if (searchInfoHideTimer) clearTimeout(searchInfoHideTimer);
+        if (routeInfoLabel && routeInfoLabel.textContent) routeInfoLabel.style.display = "block";
+        if (searchBusLink && searchBusLink.getAttribute("data-ready") === "1") searchBusLink.style.display = "inline-block";
+      }
+
+      function decodePolylineCoords(encoded, precision) {
+        if (!encoded || typeof encoded !== "string") return [];
+        var factor = Math.pow(10, precision || 5);
+        var index = 0, lat = 0, lon = 0, coords = [];
+        while (index < encoded.length) {
+          var b, shift = 0, result = 0;
+          do { b = encoded.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+          var dlat = ((result & 1) ? ~(result >> 1) : (result >> 1));
+          lat += dlat;
+          shift = 0; result = 0;
+          do { b = encoded.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+          var dlon = ((result & 1) ? ~(result >> 1) : (result >> 1));
+          lon += dlon;
+          coords.push([lon / factor, lat / factor]);
+        }
+        return coords;
+      }
+
+      function fetchTransitRouteInfo(orig, dest) {
+        var u = "https://api.transitous.org/api/v5/plan?fromPlace=" + encodeURIComponent(orig[1] + "," + orig[0]) + "&toPlace=" + encodeURIComponent(dest[1] + "," + dest[0]) + "&mode=TRANSIT,WALK&numItineraries=1";
+        return fetch(u).then(function(r) { return r.ok ? r.json() : null; }).then(function(data) {
+          var itin = data && Array.isArray(data.itineraries) && data.itineraries[0];
+          if (!itin || !Array.isArray(itin.legs) || !itin.legs.length) return null;
+          var lines = [], stops = [], coords = [];
+          for (var i = 0; i < itin.legs.length; i++) {
+            var leg = itin.legs[i];
+            var lineLabel = leg.routeShortName || leg.route || (leg.mode && leg.mode !== "WALK" ? leg.mode : "");
+            if (lineLabel && lines.indexOf(lineLabel) === -1) lines.push(lineLabel);
+            if (leg.from && leg.from.name && stops.indexOf(leg.from.name) === -1) stops.push(leg.from.name);
+            if (leg.to && leg.to.name && stops.indexOf(leg.to.name) === -1) stops.push(leg.to.name);
+            if (leg.legGeometry && leg.legGeometry.points) {
+              var dec = decodePolylineCoords(leg.legGeometry.points, 5);
+              if (dec.length < 2 && Math.abs(dec[0][0]) > 180) dec = decodePolylineCoords(leg.legGeometry.points, 6);
+              for (var k = 0; k < dec.length; k++) coords.push(dec[k]);
+            } else if (leg.from && leg.to && typeof leg.from.lon === "number" && typeof leg.to.lon === "number") {
+              coords.push([leg.from.lon, leg.from.lat], [leg.to.lon, leg.to.lat]);
+            }
+          }
+          var totalSec = typeof itin.duration === "number" ? itin.duration : 0;
+          var min = Math.max(1, Math.round(totalSec / 60));
+          var summary = "Bus/TPL: " + (lines.length ? "Línea " + lines.join(", ") : "Transporte público") + " · ~" + min + " min";
+          if (stops.length >= 2) {
+            summary += " · " + stops[0] + " → " + stops[stops.length - 1];
+          }
+          return {
+            summary: summary,
+            geometry: coords.length >= 2 ? { type: "LineString", coordinates: coords } : null
+          };
+        }).catch(function() { return null; });
+      }
       if (searchToggleBtn && searchPanel) {
         searchToggleBtn.addEventListener("click", function() { searchToggleBtn.style.display = "none"; searchPanel.classList.add("open"); if (streetInput) streetInput.focus(); });
       }
@@ -883,11 +952,40 @@
       if (calcRouteBtn) {
         calcRouteBtn.addEventListener("click", function() {
           if (!selectedDestination) return;
+          showSearchInfoNow();
+          if (searchBusLink) { searchBusLink.style.display = "none"; searchBusLink.setAttribute("data-ready", "0"); }
           if (routeInfoLabel) routeInfoLabel.textContent = "Buscando ubicación GPS y calculando ruta...";
           getCurrentPositionOnce().then(function(origin) {
             var rawProfile = (routeProfileSelect && routeProfileSelect.value) || "foot";
+            if (rawProfile === "bus") {
+              if (searchBusLink) {
+                searchBusLink.href = "https://www.google.com/maps/dir/?api=1&origin=" + origin[1] + "," + origin[0] + "&destination=" + selectedDestination.coords[1] + "," + selectedDestination.coords[0] + "&travelmode=transit";
+                searchBusLink.setAttribute("data-ready", "1");
+                searchBusLink.style.display = "inline-block";
+              }
+              return fetchTransitRouteInfo(origin, selectedDestination.coords).then(function(tRes) {
+                if (tRes && tRes.summary) {
+                  if (tRes.geometry) drawRouteGeoJSON(tRes.geometry);
+                  if (routeInfoLabel) routeInfoLabel.textContent = tRes.summary;
+                  scheduleSearchInfoAutoHide();
+                  return;
+                }
+                var fbUrl = "https://router.project-osrm.org/route/v1/driving/" + origin[0] + "," + origin[1] + ";" + selectedDestination.coords[0] + "," + selectedDestination.coords[1] + "?overview=full&geometries=geojson";
+                return fetch(fbUrl).then(function(r) { return r.ok ? r.json() : null; }).then(function(d) {
+                  if (d && d.routes && d.routes.length) {
+                    drawRouteGeoJSON(d.routes[0].geometry);
+                    var km = (d.routes[0].distance / 1000).toFixed(2);
+                    var min = Math.max(1, Math.round((d.routes[0].duration * 1.45) / 60));
+                    if (routeInfoLabel) routeInfoLabel.textContent = "Bus (aprox.): " + km + " km · ~" + min + " min (usa el enlace para líneas/horarios)";
+                  } else {
+                    if (routeInfoLabel) routeInfoLabel.textContent = "Abre el enlace de Google Maps para ver líneas y horarios de bus.";
+                  }
+                  scheduleSearchInfoAutoHide();
+                });
+              });
+            }
             var baseUrl = "https://router.project-osrm.org/route/v1/";
-            var osrmProfile = rawProfile === "bus" ? "driving" : rawProfile;
+            var osrmProfile = rawProfile;
             if (rawProfile === "bike") {
               baseUrl = "https://routing.openstreetmap.de/routed-bike/route/v1/";
               osrmProfile = "driving";
@@ -901,23 +999,26 @@
               var route = data.routes[0];
               drawRouteGeoJSON(route.geometry);
               var km = (route.distance / 1000).toFixed(2);
-              var factor = rawProfile === "bus" ? 1.45 : 1;
-              var min = Math.max(1, Math.round((route.duration * factor) / 60));
+              var min = Math.max(1, Math.round(route.duration / 60));
               if (routeInfoLabel) routeInfoLabel.textContent = "Distancia: " + km + " km · Tiempo estimado: ~" + min + " min";
+              scheduleSearchInfoAutoHide();
             });
           }).catch(function(err) {
             if (routeInfoLabel) routeInfoLabel.textContent = (err && err.message) || "No se pudo calcular la ruta.";
+            scheduleSearchInfoAutoHide();
           });
         });
       }
       if (clearRouteBtn) {
         clearRouteBtn.addEventListener("click", function() {
+          if (searchInfoHideTimer) clearTimeout(searchInfoHideTimer);
           clearRouteLayer();
           if (destMarker) { destMarker.remove(); destMarker = null; }
           selectedDestination = null;
           if (routeBox) routeBox.classList.remove("visible");
           if (routeTargetLabel) routeTargetLabel.textContent = "";
-          if (routeInfoLabel) routeInfoLabel.textContent = "";
+          if (routeInfoLabel) { routeInfoLabel.textContent = ""; routeInfoLabel.style.display = "block"; }
+          if (searchBusLink) { searchBusLink.style.display = "none"; searchBusLink.setAttribute("data-ready", "0"); }
         });
       }
     })();
@@ -958,7 +1059,59 @@
       cl=document.getElementById("closeBorderRouteBtn"),
       busLink=document.getElementById("borderBusLink"),
       modeBtns=document.querySelectorAll(".border-mode-option"),
-      pinM=null;
+      pinM=null,
+      borderHideTimer=null,
+      hasBorderInfo=false;
+
+  function showBorderCardWithTimer(){
+    if(card)card.classList.add("visible");
+    if(borderHideTimer)clearTimeout(borderHideTimer);
+    borderHideTimer=setTimeout(function(){
+      if(card)card.classList.remove("visible");
+    },15000);
+  }
+
+  function decodePoly(enc,prec){
+    if(!enc||typeof enc!=="string")return[];
+    var fac=Math.pow(10,prec||5),idx=0,la=0,lo=0,cs=[];
+    while(idx<enc.length){
+      var b,sh=0,res=0;
+      do{b=enc.charCodeAt(idx++)-63;res|=(b&0x1f)<<sh;sh+=5;}while(b>=0x20);
+      la+=((res&1)?~(res>>1):(res>>1));
+      sh=0;res=0;
+      do{b=enc.charCodeAt(idx++)-63;res|=(b&0x1f)<<sh;sh+=5;}while(b>=0x20);
+      lo+=((res&1)?~(res>>1):(res>>1));
+      cs.push([lo/fac,la/fac]);
+    }
+    return cs;
+  }
+
+  function fetchTransitToBorder(orig,dest){
+    var u="https://api.transitous.org/api/v5/plan?fromPlace="+encodeURIComponent(orig[1]+","+orig[0])+"&toPlace="+encodeURIComponent(dest[1]+","+dest[0])+"&mode=TRANSIT,WALK&numItineraries=1";
+    return fetch(u).then(function(r){return r.ok?r.json():null;}).then(function(d){
+      var itin=d&&Array.isArray(d.itineraries)&&d.itineraries[0];
+      if(!itin||!Array.isArray(itin.legs)||!itin.legs.length)return null;
+      var lines=[],stops=[],cs=[];
+      for(var i=0;i<itin.legs.length;i++){
+        var leg=itin.legs[i];
+        var lbl=leg.routeShortName||leg.route||(leg.mode&&leg.mode!=="WALK"?leg.mode:"");
+        if(lbl&&lines.indexOf(lbl)===-1)lines.push(lbl);
+        if(leg.from&&leg.from.name&&stops.indexOf(leg.from.name)===-1)stops.push(leg.from.name);
+        if(leg.to&&leg.to.name&&stops.indexOf(leg.to.name)===-1)stops.push(leg.to.name);
+        if(leg.legGeometry&&leg.legGeometry.points){
+          var dec=decodePoly(leg.legGeometry.points,5);
+          if(dec.length<2&&Math.abs(dec[0][0])>180)dec=decodePoly(leg.legGeometry.points,6);
+          for(var k=0;k<dec.length;k++)cs.push(dec[k]);
+        }else if(leg.from&&leg.to&&typeof leg.from.lon==="number"&&typeof leg.to.lon==="number"){
+          cs.push([leg.from.lon,leg.from.lat],[leg.to.lon,leg.to.lat]);
+        }
+      }
+      var min=Math.max(1,Math.round((typeof itin.duration==="number"?itin.duration:0)/60));
+      var txt="Línea recta: "+fmtD(distM(orig[0],orig[1],dest[0],dest[1]))+" · Bus/TPL: "+(lines.length?"Línea "+lines.join(", "):"Transporte público")+" (~"+min+" min)";
+      if(stops.length>=2)txt+=" · "+stops[0]+" → "+stops[stops.length-1];
+      return {text:txt,geometry:cs.length>=2?{type:"LineString",coordinates:cs}:null};
+    }).catch(function(){return null;});
+  }
 
   function posNow(){
     if(typeof lastCoords!=="undefined"&&Array.isArray(lastCoords)&&lastCoords.length===2)return Promise.resolve(lastCoords);
@@ -1000,7 +1153,8 @@
   function calculateNearestBorderRoute(selectedMode){
     var mode=selectedMode||"foot";
     if(menu)menu.classList.remove("open");
-    if(card)card.classList.add("visible");
+    hasBorderInfo=true;
+    showBorderCardWithTimer();
     if(st)st.textContent="Calculando punto más cercano del límite...";
     if(busLink)busLink.style.display="none";
     posNow().then(function(orig){
@@ -1013,8 +1167,36 @@
       }else if(pinM){
         pinM.setLngLat(nb.coords);
       }
+      if(mode==="bus"){
+        if(busLink){
+          busLink.href="https://www.google.com/maps/dir/?api=1&origin="+orig[1]+","+orig[0]+"&destination="+nb.coords[1]+","+nb.coords[0]+"&travelmode=transit";
+          busLink.style.display="inline-block";
+        }
+        return fetchTransitToBorder(orig,nb.coords).then(function(tRes){
+          if(tRes&&tRes.text){
+            if(tRes.geometry)drawR(tRes.geometry);
+            else drawR({type:"LineString",coordinates:[orig,nb.coords]});
+            if(st)st.textContent=tRes.text;
+            showBorderCardWithTimer();
+            return;
+          }
+          var fbU="https://router.project-osrm.org/route/v1/driving/"+orig[0]+","+orig[1]+";"+nb.coords[0]+","+nb.coords[1]+"?overview=full&geometries=geojson";
+          return fetch(fbU).then(function(r){return r.ok?r.json():null;}).then(function(d){
+            if(d&&d.routes&&d.routes.length){
+              var rt=d.routes[0];
+              drawR(rt.geometry);
+              var min=Math.max(1,Math.round((rt.duration*1.45)/60));
+              if(st)st.textContent="Línea recta: "+fmtD(nb.d)+" · Bus (aprox.): "+fmtD(rt.distance)+" ("+min+" min) · Usa el enlace para líneas/horarios";
+            }else{
+              drawR({type:"LineString",coordinates:[orig,nb.coords]});
+              if(st)st.textContent="Distancia al límite: "+fmtD(nb.d)+" · Abre Google Maps para bus";
+            }
+            showBorderCardWithTimer();
+          });
+        });
+      }
       var baseUrl="https://router.project-osrm.org/route/v1/";
-      var osrmMode=(mode==="bus")?"driving":mode;
+      var osrmMode=mode;
       if(mode==="bike"){
         baseUrl="https://routing.openstreetmap.de/routed-bike/route/v1/";
         osrmMode="driving";
@@ -1027,28 +1209,32 @@
         if(d&&d.routes&&d.routes.length){
           var rt=d.routes[0];
           drawR(rt.geometry);
-          var factor=(mode==="bus")?1.45:1;
-          var min=Math.max(1,Math.round((rt.duration*factor)/60));
-          var modeLabel=(mode==="foot")?"a pie":(mode==="driving")?"en auto":(mode==="bike")?"en bici":"en bus (aprox.)";
+          var min=Math.max(1,Math.round(rt.duration/60));
+          var modeLabel=(mode==="foot")?"a pie":(mode==="driving")?"en auto":"en bici";
           if(st)st.textContent="Línea recta: "+fmtD(nb.d)+" · Ruta "+modeLabel+": "+fmtD(rt.distance)+" ("+min+" min)";
         }else{
           drawR({type:"LineString",coordinates:[orig,nb.coords]});
           if(st)st.textContent="Distancia al límite: "+fmtD(nb.d);
         }
-        if(mode==="bus"&&busLink){
-          busLink.href="https://www.google.com/maps/dir/?api=1&origin="+orig[1]+","+orig[0]+"&destination="+nb.coords[1]+","+nb.coords[0]+"&travelmode=transit";
-          busLink.style.display="inline-block";
-        }
+        showBorderCardWithTimer();
       });
     }).catch(function(e){
       if(st)st.textContent=(e&&e.message)||"Error al calcular la ruta.";
+      showBorderCardWithTimer();
     });
   }
 
   if(btn){
     btn.addEventListener("click",function(e){
       e.stopPropagation();
+      if(hasBorderInfo&&card&&!card.classList.contains("visible")){
+        showBorderCardWithTimer();
+        return;
+      }
       if(menu)menu.classList.toggle("open");
+      if(hasBorderInfo&&card&&card.classList.contains("visible")){
+        showBorderCardWithTimer();
+      }
     });
   }
 
@@ -1070,6 +1256,8 @@
 
   if(cl){
     cl.addEventListener("click",function(){
+      if(borderHideTimer)clearTimeout(borderHideTimer);
+      hasBorderInfo=false;
       clearR();
       if(menu)menu.classList.remove("open");
       if(card)card.classList.remove("visible");
