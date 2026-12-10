@@ -426,6 +426,7 @@
     let courseUpEnabled = false;
     let navMarker = null;
     let lastHeading = 0;
+    let hasInitialHeading = false;
     let lastCoords = null;
     let isProgrammaticMove = false;
     let moveResetTimer = null;
@@ -434,14 +435,19 @@
     let lastCompassUpdateMs = 0;
     let geoWatchId = null;
 
+    function shortestAngleDiff(fromDeg, toDeg) {
+      return ((toDeg - fromDeg + 540) % 360) - 180;
+    }
+
     function moveCameraSafe(options) {
       if (isUserPinchingOrZooming) return;
       isProgrammaticMove = true;
       if (moveResetTimer) clearTimeout(moveResetTimer);
       map.easeTo(options);
+      const dur = typeof options.duration === 'number' ? options.duration : 250;
       moveResetTimer = setTimeout(() => {
         isProgrammaticMove = false;
-      }, 120);
+      }, dur + 30);
     }
 
     function stepZoom(delta) {
@@ -752,7 +758,14 @@
       lastCoords = [lon, lat];
 
       if (typeof heading === 'number' && !Number.isNaN(heading)) {
-        lastHeading = ((heading % 360) + 360) % 360;
+        const norm = ((heading % 360) + 360) % 360;
+        if (!hasInitialHeading) {
+          lastHeading = norm;
+          hasInitialHeading = true;
+        } else {
+          const diff = shortestAngleDiff(lastHeading, norm);
+          lastHeading = (lastHeading + diff * 0.45 + 360) % 360;
+        }
       }
 
       if (!navMarker) {
@@ -770,13 +783,15 @@
       }
 
       const now = Date.now();
-      if (courseUpEnabled && !isUserPinchingOrZooming && !isProgrammaticMove && (forceCamera || now - lastCompassUpdateMs > 180)) {
+      if (courseUpEnabled && !isUserPinchingOrZooming && !isProgrammaticMove && (forceCamera || now - lastCompassUpdateMs >= 200)) {
         lastCompassUpdateMs = now;
-        map.jumpTo({
+        map.easeTo({
           center: lastCoords,
           bearing: lastHeading,
           zoom: map.getZoom(),
-          pitch: getTargetPitch()
+          pitch: getTargetPitch(),
+          duration: forceCamera ? 400 : 240,
+          easing: (t) => t
         });
       }
     }
@@ -824,8 +839,10 @@
     function applyCompassHeading(rawDeg) {
       if (typeof rawDeg !== 'number' || Number.isNaN(rawDeg)) return;
       const norm = ((rawDeg % 360) + 360) % 360;
-      if (Math.abs(norm - lastHeading) < 2 && lastCompassUpdateMs > 0) return;
-      lastHeading = norm;
+      const diff = shortestAngleDiff(lastHeading, norm);
+      if (Math.abs(diff) < 2.5 && hasInitialHeading) return;
+      lastHeading = hasInitialHeading ? (lastHeading + diff * 0.4 + 360) % 360 : norm;
+      hasInitialHeading = true;
       if (navMarker) navMarker.setRotation(lastHeading);
       if (lastCoords && courseUpEnabled && !isProgrammaticMove) {
         updateNavigationView(lastCoords, lastHeading, false);
