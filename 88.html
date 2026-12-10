@@ -30,6 +30,7 @@
       width: 34px;
       height: 34px;
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+      will-change: transform;
     }
 
     .course-up-btn {
@@ -215,6 +216,7 @@
     const PITCH_3D = 60;
     const ZOOM_STEP = 0.8;
     const MAX_SAFE_ZOOM = 18;
+    const COMPASS_OFFSET_DEG = 0;
     let is3DMode = false;
 
     function getTargetPitch() {
@@ -342,6 +344,7 @@
     let courseUpEnabled = false;
     let navMarker = null;
     let lastHeading = 0;
+    let hasInitialHeading = false;
     let lastCoords = null;
     let isProgrammaticMove = false;
     let moveResetTimer = null;
@@ -350,14 +353,44 @@
     let lastCompassUpdateMs = 0;
     let geoWatchId = null;
 
+    function normalizeDeg(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function getScreenAngleDeg() {
+      if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
+        return normalizeDeg(window.screen.orientation.angle);
+      }
+      if (typeof window.orientation === 'number') {
+        return normalizeDeg(window.orientation);
+      }
+      return 0;
+    }
+
+    function shortestAngleDiff(fromDeg, toDeg) {
+      return ((toDeg - fromDeg + 540) % 360) - 180;
+    }
+
+    function syncArrowVisualRotation() {
+      if (!navMarker) return;
+      if (courseUpEnabled) {
+        navMarker.setRotationAlignment('viewport');
+        navMarker.setRotation(0);
+      } else {
+        navMarker.setRotationAlignment('map');
+        navMarker.setRotation(lastHeading);
+      }
+    }
+
     function moveCameraSafe(options) {
       if (isUserPinchingOrZooming) return;
       isProgrammaticMove = true;
       if (moveResetTimer) clearTimeout(moveResetTimer);
       map.easeTo(options);
+      const dur = typeof options.duration === 'number' ? options.duration : 250;
       moveResetTimer = setTimeout(() => {
         isProgrammaticMove = false;
-      }, 120);
+      }, dur + 30);
     }
 
     function stepZoom(delta) {
@@ -411,14 +444,20 @@
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             const c = [pos.coords.longitude, pos.coords.latitude];
-            updateNavigationView(c, pos.coords.heading, true);
+            const hdg = (typeof pos.coords.heading === 'number' && !Number.isNaN(pos.coords.heading) && (pos.coords.speed === null || pos.coords.speed === undefined || pos.coords.speed > 0.6))
+              ? pos.coords.heading
+              : null;
+            updateNavigationView(c, hdg, true);
             resolve(c);
           },
           (err) => {
             navigator.geolocation.getCurrentPosition(
               (pos2) => {
                 const c2 = [pos2.coords.longitude, pos2.coords.latitude];
-                updateNavigationView(c2, pos2.coords.heading, true);
+                const hdg2 = (typeof pos2.coords.heading === 'number' && !Number.isNaN(pos2.coords.heading) && (pos2.coords.speed === null || pos2.coords.speed === undefined || pos2.coords.speed > 0.6))
+                  ? pos2.coords.heading
+                  : null;
+                updateNavigationView(c2, hdg2, true);
                 resolve(c2);
               },
               (err2) => {
@@ -544,6 +583,7 @@
         this._btn.addEventListener('click', async () => {
           courseUpEnabled = !courseUpEnabled;
           this.updateUI();
+          syncArrowVisualRotation();
 
           if (courseUpEnabled) {
             await requestCompassPermissionIfNeeded();
@@ -633,6 +673,7 @@
       if (ev && ev.originalEvent) {
         courseUpEnabled = false;
         courseUpCtrl.updateUI();
+        syncArrowVisualRotation();
       }
     });
 
@@ -668,38 +709,50 @@
       lastCoords = [lon, lat];
 
       if (typeof heading === 'number' && !Number.isNaN(heading)) {
-        lastHeading = ((heading % 360) + 360) % 360;
+        const norm = normalizeDeg(heading + COMPASS_OFFSET_DEG);
+        if (!hasInitialHeading) {
+          lastHeading = norm;
+          hasInitialHeading = true;
+        } else {
+          const diff = shortestAngleDiff(lastHeading, norm);
+          lastHeading = normalizeDeg(lastHeading + diff * 0.35);
+        }
       }
 
       if (!navMarker) {
         navMarker = new maplibregl.Marker({
           element: wrapperEl,
-          rotationAlignment: 'map',
+          rotationAlignment: courseUpEnabled ? 'viewport' : 'map',
           pitchAlignment: 'map'
         })
           .setLngLat(lastCoords)
-          .setRotation(lastHeading)
           .addTo(map);
       } else {
         navMarker.setLngLat(lastCoords);
-        navMarker.setRotation(lastHeading);
       }
 
+      syncArrowVisualRotation();
+
       const now = Date.now();
-      if (courseUpEnabled && !isUserPinchingOrZooming && !isProgrammaticMove && (forceCamera || now - lastCompassUpdateMs > 180)) {
+      if (courseUpEnabled && !isUserPinchingOrZooming && !isProgrammaticMove && (forceCamera || now - lastCompassUpdateMs >= 200)) {
         lastCompassUpdateMs = now;
-        map.jumpTo({
+        map.easeTo({
           center: lastCoords,
           bearing: lastHeading,
           zoom: map.getZoom(),
-          pitch: getTargetPitch()
+          pitch: getTargetPitch(),
+          duration: forceCamera ? 400 : 240,
+          easing: (t) => t
         });
       }
     }
 
     geolocate.on('geolocate', (e) => {
-      const { longitude, latitude, heading } = e.coords;
-      updateNavigationView([longitude, latitude], heading, true);
+      const { longitude, latitude, heading, speed } = e.coords;
+      const validHdg = (typeof heading === 'number' && !Number.isNaN(heading) && (speed === null || speed === undefined || speed > 0.6))
+        ? heading
+        : null;
+      updateNavigationView([longitude, latitude], validHdg, true);
     });
 
     function clearGeoWatch() {
@@ -716,14 +769,21 @@
       clearGeoWatch();
       geoWatchId = navigator.geolocation.watchPosition(
         (pos) => {
-          const { longitude, latitude, heading } = pos.coords;
-          updateNavigationView([longitude, latitude], heading, false);
+          const { longitude, latitude, heading, speed } = pos.coords;
+          const validHdg = (typeof heading === 'number' && !Number.isNaN(heading) && (speed === null || speed === undefined || speed > 0.8))
+            ? heading
+            : null;
+          updateNavigationView([longitude, latitude], validHdg, false);
         },
         () => {
           clearGeoWatch();
           navigator.geolocation.getCurrentPosition(
             (pos) => {
-              updateNavigationView([pos.coords.longitude, pos.coords.latitude], pos.coords.heading, false);
+              const { longitude, latitude, heading, speed } = pos.coords;
+              const validHdg = (typeof heading === 'number' && !Number.isNaN(heading) && (speed === null || speed === undefined || speed > 0.8))
+                ? heading
+                : null;
+              updateNavigationView([longitude, latitude], validHdg, false);
             },
             () => {},
             { enableHighAccuracy: false, maximumAge: 30000, timeout: 15000 }
@@ -739,10 +799,13 @@
 
     function applyCompassHeading(rawDeg) {
       if (typeof rawDeg !== 'number' || Number.isNaN(rawDeg)) return;
-      const norm = ((rawDeg % 360) + 360) % 360;
-      if (Math.abs(norm - lastHeading) < 2 && lastCompassUpdateMs > 0) return;
-      lastHeading = norm;
-      if (navMarker) navMarker.setRotation(lastHeading);
+      const screenAngle = getScreenAngleDeg();
+      const norm = normalizeDeg(rawDeg + screenAngle + COMPASS_OFFSET_DEG);
+      const diff = shortestAngleDiff(lastHeading, norm);
+      if (Math.abs(diff) < 3 && hasInitialHeading) return;
+      lastHeading = hasInitialHeading ? normalizeDeg(lastHeading + diff * 0.3) : norm;
+      hasInitialHeading = true;
+      syncArrowVisualRotation();
       if (lastCoords && courseUpEnabled && !isProgrammaticMove) {
         updateNavigationView(lastCoords, lastHeading, false);
       }
