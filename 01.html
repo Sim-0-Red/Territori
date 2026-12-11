@@ -170,7 +170,12 @@
     .border-route-card.visible{display:block;}
     .border-route-header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px;font-weight:700;color:#0f172a;}
     .border-route-status{margin-top:6px;font-size:16px;font-weight:500;color:#1e293b;line-height:1.38;}
-    .border-bus-link{display:none;margin-top:8px;font-size:15.5px;font-weight:700;color:#9333ea;text-decoration:underline;}
+    @keyframes cvFingerBlink{0%,100%{opacity:1;transform:translateY(0);}50%{opacity:0.15;transform:translateY(3px);}}
+    .border-bus-callout{display:none;margin-top:10px;font-size:19px;font-weight:800;line-height:1.3;color:#0f172a;text-align:center;}
+    .border-bus-callout.visible{display:block;}
+    .border-bus-finger{display:inline-block;animation:cvFingerBlink 0.85s ease-in-out infinite;}
+    .border-bus-link{display:none;margin-top:8px;font-size:19px;font-weight:800;line-height:1.35;color:#9333ea;text-decoration:underline;}
+    .border-bus-link.bus-large{display:block;padding:6px 4px;}
   </style>
 </head>
 <body>
@@ -1205,6 +1210,7 @@
         <button type="button" class="icon-btn" id="closeBorderRouteBtn" title="Cerrar y borrar">✕</button>
       </div>
       <div class="border-route-status" id="borderRouteStatus"></div>
+      <div class="border-bus-callout" id="borderBusCallout"><span class="border-bus-finger">👇</span> Tocar el enlace para ver su ruta con el bus <span class="border-bus-finger">👇</span></div>
       <a href="#" target="_blank" rel="noopener noreferrer" class="border-bus-link" id="borderBusLink">🚌 Ver líneas y horarios de bus en Google Maps</a>
     </div>
   </div>
@@ -1223,11 +1229,22 @@
       card=document.getElementById("borderRouteCard"),
       st=document.getElementById("borderRouteStatus"),
       cl=document.getElementById("closeBorderRouteBtn"),
+      busCallout=document.getElementById("borderBusCallout"),
       busLink=document.getElementById("borderBusLink"),
       modeBtns=document.querySelectorAll(".border-mode-option"),
       pinM=null,
       borderHideTimer=null,
       hasBorderInfo=false;
+
+  function hideBorderBusPrompt(){
+    if(busCallout)busCallout.classList.remove("visible");
+    if(busLink){busLink.style.display="none";busLink.classList.remove("bus-large");}
+  }
+
+  function showBorderBusPrompt(){
+    if(busCallout)busCallout.classList.add("visible");
+    if(busLink){busLink.classList.add("bus-large");busLink.style.display="block";}
+  }
 
   function showBorderCardWithTimer(){
     if(card)card.classList.add("visible");
@@ -1298,7 +1315,7 @@
     if(m.getLayer("cv-line"))m.removeLayer("cv-line");
     if(m.getSource("cv-src"))m.removeSource("cv-src");
     if(pinM){pinM.remove();pinM=null;}
-    if(busLink){busLink.style.display="none";}
+    hideBorderBusPrompt();
   }
 
   function okPt(p){
@@ -1350,7 +1367,7 @@
     hasBorderInfo=true;
     showBorderCardWithTimer();
     if(st)st.textContent="Calculando punto más cercano del límite...";
-    if(busLink)busLink.style.display="none";
+    hideBorderBusPrompt();
     posNow().then(function(orig){
       if(!okPt(orig))throw new Error("Ubicación GPS no válida.");
       var nb=nearBorder(orig,geo);
@@ -1365,12 +1382,13 @@
       if(mode==="bus"){
         if(busLink){
           busLink.href="https://www.google.com/maps/dir/?api=1&origin="+orig[1]+","+orig[0]+"&destination="+nb.coords[1]+","+nb.coords[0]+"&travelmode=transit";
-          busLink.style.display="inline-block";
         }
+        showBorderBusPrompt();
         return fetchTransitToBorder(orig,nb.coords).then(function(tRes){
           if(tRes&&tRes.text&&tRes.geometry&&Array.isArray(tRes.geometry.coordinates)&&tRes.geometry.coordinates.filter(okPt).length>=2){
             drawR(tRes.geometry);
             if(st)st.textContent=tRes.text;
+            showBorderBusPrompt();
             showBorderCardWithTimer();
             return;
           }
@@ -1385,6 +1403,7 @@
               drawR({type:"LineString",coordinates:[orig,nb.coords]});
               if(st)st.textContent="Distancia al límite: "+fmtD(nb.d)+" · Abre Google Maps para bus";
             }
+            showBorderBusPrompt();
             showBorderCardWithTimer();
           });
         });
@@ -1522,3 +1541,6 @@
   </script>
 </body>
 </html>
+```[cite: 1]
+
+Vuoi che prepari anche la regola o il blocco da inserire nel tuo strumento di aggiornamento batch (`aggiornatore`) per applicarlo agli altri file senza toccarne l'`og:title` o i confini?
