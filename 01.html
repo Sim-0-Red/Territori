@@ -166,16 +166,16 @@
     .map-credit-popover.open{display:block;}
     .map-credit-popover-head{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14.5px;margin-bottom:4px;}
     .map-credit-close{border:none;background:#f1f5f9;color:#1e293b;border-radius:6px;padding:3px 8px;font-size:12.5px;font-weight:700;cursor:pointer;}
-    .border-route-card{display:none;margin-top:8px;background:#fff;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.25);padding:12px 14px;width:330px;max-width:calc(100vw - 24px);font-size:16px;color:#0f172a;}
+    .border-route-card{display:none;margin-top:8px;margin-left:14px;background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.25);padding:12px 14px;width:295px;max-width:calc(100vw - 44px);font-size:17px;color:#0f172a;box-sizing:border-box;}
     .border-route-card.visible{display:block;}
-    .border-route-header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px;font-weight:700;color:#0f172a;}
-    .border-route-status{margin-top:6px;font-size:16px;font-weight:500;color:#1e293b;line-height:1.38;}
+    .border-route-header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18px;font-weight:800;color:#0f172a;}
+    .border-route-status{margin-top:7px;font-size:17.5px;font-weight:600;color:#1e293b;line-height:1.35;}
     @keyframes cvFingerBlink{0%,100%{opacity:1;transform:translateY(0);}50%{opacity:0.15;transform:translateY(3px);}}
-    .border-bus-callout{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:80;max-width:calc(100vw - 20px);background:#ffffff;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.3);padding:12px 16px;font-size:clamp(14px,3.8vw,20px);font-weight:800;line-height:1.25;color:#0f172a;text-align:center;white-space:nowrap;}
+    .border-bus-callout{display:none;margin-top:11px;font-size:22px;font-weight:900;line-height:1.25;color:#0f172a;text-align:center;}
     .border-bus-callout.visible{display:block;}
     .border-bus-finger{display:inline-block;animation:cvFingerBlink 0.85s ease-in-out infinite;}
-    .border-bus-link{display:none;margin-top:8px;font-size:19px;font-weight:800;line-height:1.35;color:#9333ea;text-decoration:underline;}
-    .border-bus-link.bus-large{display:block;padding:6px 4px;}
+    .border-bus-link{display:none;margin-top:9px;font-size:19.5px;font-weight:800;line-height:1.3;color:#9333ea;text-decoration:underline;word-break:break-word;}
+    .border-bus-link.bus-large{display:block;padding:6px 4px;background:#f5f3ff;border-radius:8px;text-align:center;}
   </style>
 </head>
 <body>
@@ -1210,7 +1210,7 @@
         <button type="button" class="icon-btn" id="closeBorderRouteBtn" title="Cerrar y borrar">✕</button>
       </div>
       <div class="border-route-status" id="borderRouteStatus"></div>
-      <div class="border-bus-callout" id="borderBusCallout"><span class="border-bus-finger">👇</span> Abre el enlace para conocer líneas, horarios de paso y la ruta <span class="border-bus-finger">👇</span></div>
+      <div class="border-bus-callout" id="borderBusCallout"><span class="border-bus-finger">👇</span> Horarios y Líneas buses <span class="border-bus-finger">👇</span></div>
       <a href="#" target="_blank" rel="noopener noreferrer" class="border-bus-link" id="borderBusLink">🚌 Ver líneas y horarios de bus en Google Maps</a>
     </div>
   </div>
