@@ -1132,7 +1132,7 @@
         var cleanGeom = { type: "LineString", coordinates: validCoords };
         clearRouteLayer();
         targetMap.addSource("itinerario-source", { type: "geojson", data: { type: "Feature", properties: {}, geometry: cleanGeom } });
-        targetMap.addLayer({ id: "itinerario-line", type: "line", source: "itinerario-source", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#9333ea", "line-width": 5.5, "line-opacity": 0.95 } });
+        targetMap.addLayer({ id: "itinerario-line", type: "line", source: "itinerario-source", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": '#0066ff', "line-width": 5.5, "line-opacity": 0.95 } });
         if (typeof maplibregl !== "undefined") {
           var bounds = new maplibregl.LngLatBounds(validCoords[0], validCoords[0]);
           for (var i = 0; i < validCoords.length; i++) bounds.extend(validCoords[i]);
@@ -1361,7 +1361,7 @@
     if(m.getLayer("cv-line"))m.removeLayer("cv-line");
     if(m.getSource("cv-src"))m.removeSource("cv-src");
     m.addSource("cv-src",{type:"geojson",data:{type:"Feature",properties:{},geometry:cGeom}});
-    m.addLayer({id:"cv-line",type:"line",source:"cv-src",layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":"#9333ea","line-width":5.5,"line-opacity":0.95}});
+    m.addLayer({id:"cv-line",type:"line",source:"cv-src",layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":'#0066ff',"line-width":5.5,"line-opacity":0.95}});
     if(typeof maplibregl!=="undefined"){
       var b=new maplibregl.LngLatBounds(vcs[0],vcs[0]);
       for(var i=0;i<vcs.length;i++)b.extend(vcs[i]);
